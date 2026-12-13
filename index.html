@@ -3,31 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DCS Editor — Презентация возможностей продукта</title>
+    <title>DCS Editor — Документирование научных установок</title>
     <style>
       :root {
-        --bg-deep: #070b10;
-        --bg-stage: #0b1017;
-        --surface: #101722;
-        --surface-raised: #151f2e;
-        --surface-soft: #1b2738;
-        --border: #253449;
-        --border-strong: #364d6b;
-        --text: #ecf2f8;
-        --text-secondary: #b4c2d4;
-        --text-muted: #7f91a7;
-        --accent: #64d8b0;
-        --accent-strong: #1daa7e;
-        --accent-soft: rgba(100, 216, 176, 0.12);
-        --blue: #63b3ff;
-        --blue-soft: rgba(99, 179, 255, 0.13);
-        --amber: #f6c177;
-        --amber-soft: rgba(246, 193, 119, 0.14);
-        --danger: #ff8d89;
-        --danger-soft: rgba(255, 141, 137, 0.13);
-        --violet: #c4a7e7;
-        --font-sans: 'Segoe UI', Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        --font-mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
+        --bg-white: #ffffff;
+        --bg-band: #f0f0f0;
+        --ink: #1b1b1d;
+        --ink-muted: #57575c;
+        --ink-subtle: #76767c;
+        --blue: #0078d4;
+        --blue-hover: #0067b8;
+        --hairline: rgba(0, 0, 0, 0.09);
+        --control-bg: #e3e3e6;
+        --control-hover: #d4d4d8;
+        --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        --mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
       }
 
       * {
@@ -36,1017 +26,518 @@
         padding: 0;
       }
 
-      html,
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: var(--bg-deep);
-        color: var(--text);
-        font-family: var(--font-sans);
+        background: var(--bg-white);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.55;
         -webkit-font-smoothing: antialiased;
-        user-select: none;
+        text-rendering: optimizeLegibility;
       }
 
-      #app-shell {
-        display: flex;
-        flex-direction: column;
-        width: 100vw;
-        height: 100vh;
-        overflow: hidden;
+      body.notes-open {
+        padding-bottom: 220px;
       }
 
-      #viewport-area {
-        position: relative;
-        flex: 1 1 auto;
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        color: var(--blue-hover);
+      }
+
+      /* Top navigation bar — code.visualstudio.com proportion & restraint */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        height: 58px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .topbar-inner {
+        max-width: 1240px;
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 28px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        padding: 18px 24px 68px;
-        overflow: hidden;
-        background: radial-gradient(circle at 50% 25%, #111b29 0%, #06090e 75%);
-      }
-
-      body.clean-video #viewport-area {
-        padding: 0;
-      }
-
-      /* Fixed 1920x1080 16:9 presentation stage */
-      #stage {
-        position: relative;
-        width: 1920px;
-        height: 1080px;
-        flex-shrink: 0;
-        background: var(--bg-stage);
-        overflow: hidden;
-        border-radius: 16px;
-        box-shadow:
-          0 30px 90px rgba(0, 0, 0, 0.72),
-          0 0 0 1px rgba(100, 216, 176, 0.14);
-        transform-origin: center center;
-      }
-
-      body.clean-video #stage {
-        border-radius: 0;
-        box-shadow: none;
-      }
-
-      /* Subtle engineering blueprint dot-grid background */
-      #stage::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image:
-          radial-gradient(rgba(142, 156, 173, 0.13) 1.2px, transparent 1.2px),
-          radial-gradient(circle at 84% 14%, rgba(100, 216, 176, 0.09), transparent 42%),
-          radial-gradient(circle at 12% 88%, rgba(99, 179, 255, 0.07), transparent 40%);
-        background-size:
-          32px 32px,
-          100% 100%,
-          100% 100%;
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      /* Top progress line inside stage */
-      #progress-track {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: rgba(255, 255, 255, 0.05);
-        z-index: 30;
-      }
-
-      #progress-fill {
-        height: 100%;
-        width: 7.69%;
-        background: linear-gradient(90deg, var(--accent-strong), var(--accent), var(--blue));
-        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      /* Slide base */
-      .slide {
-        position: absolute;
-        inset: 0;
-        padding: 56px 76px 64px;
-        display: flex;
-        flex-direction: column;
         justify-content: space-between;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(14px) scale(0.994);
-        transition:
-          opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0.36s;
-        z-index: 1;
+        gap: 24px;
       }
 
-      .slide.active {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0) scale(1);
-        z-index: 5;
-      }
-
-      /* Header strip on feature slides */
-      .slide-top {
+      .brand-group {
         display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 32px;
+        align-items: center;
+        gap: 28px;
       }
 
-      .slide-heading-group {
-        max-width: 1380px;
-      }
-
-      .eyebrow {
+      .brand-link {
         display: inline-flex;
-        align-self: flex-start;
-        width: fit-content;
         align-items: center;
         gap: 10px;
-        padding: 7px 15px;
-        border-radius: 999px;
-        background: var(--accent-soft);
-        border: 1px solid rgba(100, 216, 176, 0.32);
-        color: var(--accent);
-        font-family: var(--font-mono);
-        font-size: 14px;
+        color: var(--ink);
+        font-size: 19px;
         font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin-bottom: 14px;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
       }
 
-      .eyebrow.blue {
-        background: var(--blue-soft);
-        border-color: rgba(99, 179, 255, 0.35);
-        color: var(--blue);
+      .brand-link:hover {
+        color: var(--ink);
       }
 
-      .eyebrow.amber {
-        background: var(--amber-soft);
-        border-color: rgba(246, 193, 119, 0.35);
-        color: var(--amber);
-      }
-
-      .slide-title {
-        font-size: 46px;
-        line-height: 1.13;
-        font-weight: 750;
-        letter-spacing: -0.02em;
-        color: var(--text);
-      }
-
-      .slide-subtitle {
-        margin-top: 10px;
-        font-size: 22px;
-        line-height: 1.42;
-        color: var(--text-secondary);
-        max-width: 1280px;
-      }
-
-      .feature-num-pill {
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: 96px;
-        height: 96px;
-        border-radius: 22px;
-        background: linear-gradient(160deg, rgba(21, 31, 46, 0.95), rgba(16, 23, 34, 0.95));
-        border: 1px solid var(--border-strong);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      }
-
-      .feature-num-pill span.lbl {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--text-muted);
-        letter-spacing: 0.08em;
-      }
-
-      .feature-num-pill strong {
-        font-size: 38px;
-        line-height: 1.05;
-        color: var(--accent);
-        font-weight: 800;
-      }
-
-      /* App window frame around real screenshots */
-      .window-frame {
-        position: relative;
-        background: #0c121a;
-        border: 1px solid var(--border-strong);
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow:
-          0 22px 55px rgba(0, 0, 0, 0.58),
-          0 0 0 1px rgba(255, 255, 255, 0.03);
-        display: flex;
-        flex-direction: column;
-        cursor: zoom-in;
-        transition:
-          border-color 0.2s ease,
-          transform 0.2s ease;
-      }
-
-      .window-frame:hover {
-        border-color: var(--accent);
-      }
-
-      .window-bar {
-        height: 34px;
-        padding: 0 16px;
-        background: #131c28;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      .brand-mark {
+        width: 24px;
+        height: 24px;
         flex-shrink: 0;
       }
 
-      .window-dots {
+      .nav-links {
         display: flex;
         align-items: center;
-        gap: 7px;
-      }
-
-      .window-dots i {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #33465e;
-        display: inline-block;
-      }
-
-      .window-dots i:nth-child(1) {
-        background: #ff6b6b;
-      }
-      .window-dots i:nth-child(2) {
-        background: #f6c177;
-      }
-      .window-dots i:nth-child(3) {
-        background: #64d8b0;
-      }
-
-      .window-caption {
-        font-family: var(--font-mono);
-        font-size: 13px;
-        color: var(--text-secondary);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .window-zoom-hint {
-        font-size: 12px;
-        color: var(--text-muted);
-      }
-
-      .window-img-wrap {
-        position: relative;
-        flex: 1 1 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #0b1017;
-        overflow: hidden;
-        min-height: 0;
-      }
-
-      .window-img-wrap img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-      }
-
-      /* Layout grids */
-      .split-main-side {
-        flex: 1 1 auto;
-        min-height: 0;
-        margin-top: 26px;
-        display: grid;
-        grid-template-columns: 1.52fr 0.88fr;
-        gap: 30px;
-        align-items: stretch;
-      }
-
-      .split-two-equal {
-        flex: 1 1 auto;
-        min-height: 0;
-        margin-top: 24px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 28px;
-        align-items: stretch;
-      }
-
-      .side-stack {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
         gap: 18px;
       }
 
-      .info-card {
-        background: linear-gradient(180deg, rgba(21, 31, 46, 0.9), rgba(16, 23, 34, 0.92));
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 22px 24px;
-        flex: 1 1 auto;
+      .nav-links a {
+        color: #333337;
+        font-size: 14.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .topbar-actions {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        gap: 10px;
       }
 
-      .info-card.accent-border {
-        border-color: rgba(100, 216, 176, 0.42);
-        background: linear-gradient(180deg, rgba(20, 42, 41, 0.55), rgba(16, 23, 34, 0.94));
+      .btn-ghost {
+        height: 34px;
+        padding: 0 13px;
+        border-radius: 6px;
+        border: 1px solid rgba(0, 0, 0, 0.14);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease;
       }
 
-      .info-card.amber-border {
-        border-color: rgba(246, 193, 119, 0.42);
+      .btn-ghost:hover {
+        background: #f3f3f5;
       }
 
-      .info-card.danger-border {
-        border-color: rgba(255, 141, 137, 0.42);
+      .btn-ghost.active {
+        border-color: var(--blue);
+        color: var(--blue);
+        background: rgba(0, 120, 212, 0.06);
       }
 
-      .card-kicker {
-        font-family: var(--font-mono);
-        font-size: 13px;
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 15px;
+        border-radius: 6px;
+        border: none;
+        background: var(--blue);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13.5px;
         font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--accent);
-        margin-bottom: 8px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease;
       }
 
-      .card-kicker.amber {
-        color: var(--amber);
+      .btn-primary:hover {
+        background: var(--blue-hover);
+        color: #ffffff;
       }
-      .card-kicker.danger {
-        color: var(--danger);
+
+      /* Container */
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 28px;
       }
-      .card-kicker.blue {
+
+      /* Hero section — #f0f0f0 band straddling onto #ffffff below the workbench */
+      .hero {
+        position: relative;
+        padding: 68px 0 48px;
+        background: linear-gradient(to bottom, var(--bg-band) 0%, var(--bg-band) 82%, var(--bg-white) 82%);
+      }
+
+      .hero-copy {
+        max-width: 960px;
+        margin: 0 auto 44px;
+      }
+
+      .hero-name {
+        font-size: 36px;
+        font-weight: 580;
+        line-height: 1.1;
+        letter-spacing: -0.022em;
+        color: var(--ink);
+        margin-bottom: 16px;
+      }
+
+      .hero-thesis {
+        font-size: 36px;
+        font-weight: 420;
+        line-height: 1.27;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .hero-thesis a {
         color: var(--blue);
+        font-weight: 650;
       }
 
-      .info-card h3 {
-        font-size: 23px;
-        line-height: 1.25;
-        margin-bottom: 8px;
-        color: var(--text);
+      .hero-thesis a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
       }
 
-      .info-card p {
-        font-size: 18px;
-        line-height: 1.48;
-        color: var(--text-secondary);
+      .hero-workbench {
+        max-width: 1120px;
+        margin: 0 auto;
       }
 
-      /* Dual window column with bottom takeaway strip */
-      .dual-col {
+      .hero-caption {
+        max-width: 1120px;
+        margin: 14px auto 0;
+        font-size: 13px;
+        color: var(--ink-subtle);
+      }
+
+      /* Product screenshot frame — crisp dark Electron surface against light page */
+      .app-shot {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #0b1017;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        box-shadow:
+          0 24px 56px rgba(0, 0, 0, 0.2),
+          0 4px 14px rgba(0, 0, 0, 0.08);
+        cursor: zoom-in;
+      }
+
+      .app-shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Feature showcase bands — alternating #ffffff and #f0f0f0 */
+      .band {
+        scroll-margin-top: 58px;
+        padding: 88px 0;
+        background: var(--bg-white);
+      }
+
+      .band.alt {
+        background: var(--bg-band);
+      }
+
+      .feature-row {
+        display: grid;
+        grid-template-columns: 348px 1fr;
+        gap: 64px;
+        align-items: center;
+      }
+
+      .feature-text h2 {
+        font-size: 36px;
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.022em;
+        color: var(--ink);
+        margin-bottom: 18px;
+      }
+
+      .feature-text p {
+        font-size: 17.5px;
+        line-height: 1.58;
+        color: var(--ink-muted);
+      }
+
+      /* Interactive state switcher links (code.visualstudio.com blue action links) */
+      .state-links {
+        margin-top: 22px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        min-height: 0;
+        gap: 10px;
       }
 
-      .dual-col .window-frame {
-        flex: 1 1 auto;
-        min-height: 0;
+      .state-btn {
+        appearance: none;
+        background: none;
+        border: none;
+        border-left: 2px solid transparent;
+        padding: 3px 0 3px 12px;
+        text-align: left;
+        font-family: inherit;
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--ink-muted);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease;
       }
 
-      .status-banner {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 15px 20px;
-        border-radius: 14px;
-        background: var(--surface-raised);
-        border: 1px solid var(--border);
-        font-size: 18px;
-        line-height: 1.4;
-        color: var(--text-secondary);
-      }
-
-      .status-banner strong {
-        color: var(--text);
-      }
-
-      .status-tag {
-        flex-shrink: 0;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-family: var(--font-mono);
-        font-size: 13px;
-        font-weight: 700;
-        text-transform: uppercase;
-      }
-
-      .status-tag.danger {
-        background: var(--danger-soft);
-        color: var(--danger);
-        border: 1px solid rgba(255, 141, 137, 0.35);
-      }
-
-      .status-tag.amber {
-        background: var(--amber-soft);
-        color: var(--amber);
-        border: 1px solid rgba(246, 193, 119, 0.35);
-      }
-
-      .status-tag.mint {
-        background: var(--accent-soft);
-        color: var(--accent);
-        border: 1px solid rgba(100, 216, 176, 0.35);
-      }
-
-      .status-tag.blue {
-        background: var(--blue-soft);
+      .state-btn:hover {
         color: var(--blue);
-        border: 1px solid rgba(99, 179, 255, 0.35);
       }
 
-      /* Slide 1: Hero */
-      .hero-grid {
-        flex: 1 1 auto;
-        display: grid;
-        grid-template-columns: 0.92fr 1.28fr;
-        gap: 42px;
-        align-items: center;
-        min-height: 0;
+      .state-btn.active {
+        color: var(--blue);
+        border-left-color: var(--blue);
       }
 
-      .hero-title {
-        font-size: 64px;
-        line-height: 1.07;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        margin-top: 8px;
+      .state-btn .chev {
+        display: inline-block;
+        margin-left: 4px;
+        font-weight: 600;
       }
 
-      .hero-title .grad {
-        background: linear-gradient(95deg, #64d8b0 0%, #7cc4ff 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+      .feature-visual {
+        min-width: 0;
       }
 
-      .hero-lead {
-        margin-top: 22px;
-        font-size: 24px;
-        line-height: 1.48;
-        color: var(--text-secondary);
-      }
-
-      .hero-chips {
-        margin-top: 28px;
+      /* Circular prev/next state buttons underneath multi-state windows (from code.visualstudio.com) */
+      .visual-controls {
+        margin-top: 14px;
         display: flex;
-        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
         gap: 12px;
       }
 
-      .chip {
-        padding: 10px 16px;
-        border-radius: 12px;
-        background: var(--surface-raised);
-        border: 1px solid var(--border-strong);
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--text);
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
+      .visual-state-caption {
+        font-size: 13.5px;
+        color: var(--ink-subtle);
       }
 
-      .chip i {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        display: inline-block;
-      }
-
-      .hero-metrics {
-        margin-top: 34px;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-
-      .metric-box {
-        padding: 18px 20px;
-        border-radius: 15px;
-        background: rgba(16, 23, 34, 0.88);
-        border: 1px solid var(--border);
-      }
-
-      .metric-box strong {
-        display: block;
-        font-size: 34px;
-        font-weight: 800;
-        color: var(--accent);
-        line-height: 1.1;
-      }
-
-      .metric-box span {
-        display: block;
-        margin-top: 6px;
-        font-size: 16px;
-        color: var(--text-secondary);
-      }
-
-      .hero-window {
-        height: 760px;
-      }
-
-      /* Slide 2: Pain vs Solution */
-      .compare-grid {
-        flex: 1 1 auto;
-        margin-top: 32px;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 26px;
-        align-items: stretch;
-      }
-
-      .compare-col {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 28px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 20px;
-      }
-
-      .pain-box {
-        padding: 22px;
-        border-radius: 15px;
-        background: rgba(255, 141, 137, 0.07);
-        border: 1px solid rgba(255, 141, 137, 0.25);
-      }
-
-      .pain-box .tag {
-        font-family: var(--font-mono);
-        font-size: 13px;
-        color: var(--danger);
-        text-transform: uppercase;
-        font-weight: 700;
-      }
-
-      .pain-box h3 {
-        margin-top: 10px;
-        font-size: 25px;
-        line-height: 1.25;
-      }
-
-      .pain-box p {
-        margin-top: 10px;
-        font-size: 18px;
-        line-height: 1.48;
-        color: var(--text-secondary);
-      }
-
-      .arrow-divider {
-        text-align: center;
-        font-family: var(--font-mono);
-        font-size: 15px;
-        color: var(--accent);
-        letter-spacing: 0.08em;
-      }
-
-      .solve-box {
-        flex: 1 1 auto;
-        padding: 24px;
-        border-radius: 15px;
-        background: linear-gradient(180deg, rgba(100, 216, 176, 0.12), rgba(21, 31, 46, 0.9));
-        border: 1px solid rgba(100, 216, 176, 0.38);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-
-      .solve-box .tag {
-        font-family: var(--font-mono);
-        font-size: 13px;
-        color: var(--accent);
-        text-transform: uppercase;
-        font-weight: 700;
-      }
-
-      .solve-box h4 {
-        margin-top: 10px;
-        font-size: 25px;
-        line-height: 1.25;
-        color: var(--text);
-      }
-
-      .solve-box p {
-        margin-top: 10px;
-        font-size: 18px;
-        line-height: 1.5;
-        color: var(--text-secondary);
-      }
-
-      /* Chain diagram inside Feature 3 */
-      .chain-diagram {
+      .circle-btns {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
         gap: 8px;
-        margin-top: 12px;
       }
 
-      .chain-node {
-        padding: 8px 13px;
-        border-radius: 10px;
-        background: #0d141e;
-        border: 1px solid var(--border-strong);
-        font-family: var(--font-mono);
-        font-size: 14px;
-        color: var(--text);
-      }
-
-      .chain-node.part {
-        border-color: rgba(100, 216, 176, 0.5);
-        color: var(--accent);
-        background: rgba(100, 216, 176, 0.09);
-      }
-
-      .chain-arrow {
-        color: var(--text-muted);
-        font-weight: 700;
-      }
-
-      /* Spatial pills for Feature 8 */
-      .spatial-list {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 12px;
-      }
-
-      .spatial-pill {
-        padding: 10px 14px;
-        border-radius: 11px;
-        background: rgba(196, 167, 231, 0.11);
-        border: 1px solid rgba(196, 167, 231, 0.35);
-        font-size: 16px;
-        color: var(--text);
-      }
-
-      .spatial-pill b {
-        color: var(--violet);
-      }
-
-      /* Slide 13: Summary 10-feature matrix */
-      .summary-grid {
-        flex: 1 1 auto;
-        margin-top: 26px;
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        grid-template-rows: repeat(2, 1fr);
-        gap: 18px;
-      }
-
-      .summary-tile {
-        background: linear-gradient(170deg, rgba(21, 31, 46, 0.94), rgba(14, 20, 30, 0.96));
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 26px 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 14px;
-        cursor: pointer;
-        transition:
-          border-color 0.2s ease,
-          transform 0.2s ease;
-      }
-
-      .summary-tile:hover {
-        border-color: var(--accent);
-        transform: translateY(-3px);
-      }
-
-      .summary-tile .num {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+      .circle-btn {
         width: 38px;
         height: 38px;
-        border-radius: 10px;
-        background: var(--accent-soft);
-        border: 1px solid rgba(100, 216, 176, 0.35);
-        color: var(--accent);
-        font-family: var(--font-mono);
-        font-weight: 800;
-        font-size: 16px;
-      }
-
-      .summary-tile h3 {
-        font-size: 21px;
-        line-height: 1.26;
-        margin-top: 14px;
-        color: var(--text);
-      }
-
-      .summary-tile p {
-        font-size: 16px;
-        line-height: 1.42;
-        margin-top: 8px;
-        color: var(--text-muted);
-      }
-
-      .summary-footer {
-        margin-top: 22px;
-        padding: 20px 28px;
-        border-radius: 16px;
-        background: var(--surface-raised);
-        border: 1px solid var(--border-strong);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .summary-footer .repo {
-        font-family: var(--font-mono);
-        font-size: 20px;
-        color: var(--accent);
-      }
-
-      /* Stage bottom bar */
-      .stage-footer {
-        margin-top: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-family: var(--font-mono);
-        font-size: 14px;
-        color: var(--text-muted);
-        flex-shrink: 0;
-      }
-
-      /* Floating HUD controls (hidden in clean video mode) */
-      #hud-bar {
-        position: fixed;
-        bottom: 18px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 60;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: rgba(16, 23, 34, 0.92);
-        border: 1px solid var(--border-strong);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
-        transition: opacity 0.25s ease;
-      }
-
-      body.notes-open #hud-bar {
-        bottom: 244px;
-      }
-
-      body.clean-video #hud-bar {
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .hud-btn {
-        background: transparent;
-        border: 1px solid transparent;
-        color: var(--text-secondary);
-        padding: 7px 13px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
+        border-radius: 50%;
+        border: none;
+        background: var(--control-bg);
+        color: var(--ink);
+        font-size: 17px;
+        line-height: 1;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        transition: all 0.15s ease;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.15s ease;
       }
 
-      .hud-btn:hover {
-        color: var(--text);
-        background: var(--surface-soft);
+      .circle-btn:hover {
+        background: var(--control-hover);
       }
 
-      .hud-btn.active {
-        color: #07120e;
-        background: var(--accent);
+      /* Bottom 3-column architectural summary ("Make it your own" section style) */
+      .arch-band {
+        padding: 84px 0 72px;
+        background: var(--bg-white);
+        border-top: 1px solid var(--hairline);
       }
 
-      .hud-counter {
-        font-family: var(--font-mono);
-        font-size: 13px;
-        color: var(--text);
-        padding: 0 10px;
+      .arch-header {
+        max-width: 580px;
+        margin-bottom: 44px;
       }
 
-      /* Speaker Notes / Video Script Drawer */
+      .arch-header h2 {
+        font-size: 36px;
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.022em;
+        margin-bottom: 14px;
+      }
+
+      .arch-header p {
+        font-size: 17.5px;
+        color: var(--ink-muted);
+      }
+
+      .arch-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 44px;
+      }
+
+      .arch-col h3 {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        margin-bottom: 10px;
+      }
+
+      .arch-col p {
+        font-size: 16px;
+        line-height: 1.56;
+        color: var(--ink-muted);
+      }
+
+      /* Minimal footer */
+      .footer {
+        padding: 32px 0 44px;
+        background: var(--bg-band);
+        border-top: 1px solid var(--hairline);
+        font-size: 14px;
+        color: var(--ink-subtle);
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      /* Collapsible Speaker Notes / Video Script Drawer (N) */
       #notes-drawer {
-        height: 0;
-        overflow: hidden;
-        background: #0d131d;
-        border-top: 0 solid var(--border-strong);
-        transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        flex-shrink: 0;
-        z-index: 55;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 70;
+        background: #ffffff;
+        border-top: 1px solid rgba(0, 0, 0, 0.14);
+        box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.08);
+        display: none;
       }
 
       body.notes-open #notes-drawer {
-        height: 228px;
-        border-top-width: 1px;
+        display: block;
       }
 
-      .notes-inner {
-        max-width: 1460px;
-        height: 100%;
+      .notes-wrap {
+        max-width: 1240px;
         margin: 0 auto;
-        padding: 16px 28px;
+        padding: 16px 28px 18px;
         display: grid;
-        grid-template-columns: 1fr 310px;
-        gap: 22px;
+        grid-template-columns: 1fr 270px;
+        gap: 24px;
+        align-items: stretch;
       }
 
-      .notes-editor-col {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .notes-header {
+      .notes-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 13px;
-        color: var(--text-muted);
+        margin-bottom: 8px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
       }
 
-      .notes-header strong {
-        color: var(--accent);
-        font-family: var(--font-mono);
+      .notes-head strong {
+        color: var(--ink);
+        font-weight: 600;
       }
 
       #narration-input {
-        flex: 1 1 auto;
         width: 100%;
+        height: 118px;
         resize: none;
-        padding: 12px 15px;
-        border-radius: 12px;
-        background: #131c29;
-        border: 1px solid var(--border-strong);
-        color: var(--text);
-        font-family: var(--font-sans);
-        font-size: 16px;
+        padding: 11px 14px;
+        border-radius: 6px;
+        border: 1px solid rgba(0, 0, 0, 0.18);
+        background: #fafafa;
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 15.5px;
         line-height: 1.5;
-        user-select: text;
       }
 
       #narration-input:focus {
-        outline: 2px solid var(--accent);
-        border-color: transparent;
+        outline: 2px solid var(--blue);
+        outline-offset: -1px;
+        background: #ffffff;
       }
 
-      .notes-actions-col {
+      .notes-side {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 14px 16px;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
       }
 
-      .timing-stats {
-        font-size: 13px;
-        color: var(--text-secondary);
+      .notes-meta {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
       }
 
-      .timing-stats b {
-        color: var(--text);
-        font-family: var(--font-mono);
+      .notes-meta b {
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 13px;
       }
 
-      .drawer-btns {
+      .notes-btns {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 7px;
       }
 
-      .drawer-btn {
-        padding: 9px 12px;
-        border-radius: 9px;
-        border: 1px solid var(--border-strong);
-        background: var(--surface-raised);
-        color: var(--text);
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        text-align: center;
-      }
-
-      .drawer-btn.primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #06130e;
-      }
-
-      /* Overview Grid Modal (G) */
-      #overview-modal {
-        position: fixed;
-        inset: 0;
-        z-index: 90;
-        background: rgba(7, 11, 16, 0.94);
-        backdrop-filter: blur(12px);
-        padding: 40px 56px;
-        display: none;
-        flex-direction: column;
-        gap: 24px;
-        overflow-y: auto;
-      }
-
-      #overview-modal.open {
+      .notes-step-row {
         display: flex;
+        gap: 6px;
       }
 
-      .overview-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      .notes-step-row button {
+        flex: 1;
       }
 
-      .overview-cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        gap: 18px;
-      }
-
-      .overview-card {
-        padding: 18px 20px;
-        border-radius: 14px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        cursor: pointer;
-        transition: all 0.16s ease;
-      }
-
-      .overview-card:hover,
-      .overview-card.current {
-        border-color: var(--accent);
-        background: var(--surface-raised);
-      }
-
-      .overview-card .idx {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--accent);
-      }
-
-      .overview-card h4 {
-        margin-top: 8px;
-        font-size: 17px;
-        line-height: 1.32;
-      }
-
-      .overview-card p {
-        margin-top: 8px;
-        font-size: 13px;
-        line-height: 1.42;
-        color: var(--text-muted);
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      /* Fullscreen Screenshot Lightbox */
+      /* Lightbox zoom */
       #lightbox {
         position: fixed;
         inset: 0;
         z-index: 100;
-        background: rgba(5, 8, 13, 0.95);
-        backdrop-filter: blur(10px);
+        background: rgba(20, 20, 22, 0.88);
+        backdrop-filter: blur(6px);
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 36px;
+        padding: 32px;
         cursor: zoom-out;
       }
 
@@ -1057,1213 +548,789 @@
       #lightbox img {
         max-width: 95vw;
         max-height: 92vh;
-        border-radius: 14px;
-        border: 1px solid var(--border-strong);
-        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+        border-radius: 10px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+      }
+
+      @media (max-width: 980px) {
+        .nav-links {
+          display: none;
+        }
+        .hero-name,
+        .hero-thesis,
+        .feature-text h2,
+        .arch-header h2 {
+          font-size: 28px;
+        }
+        .feature-row {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .arch-grid {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .notes-wrap {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
   <body>
-    <div id="app-shell">
-      <div id="viewport-area">
-        <div id="stage">
-          <div id="progress-track"><div id="progress-fill"></div></div>
-
-          <!-- SLIDE 1: HERO -->
-          <section class="slide active" data-index="0">
-            <div class="eyebrow">DCS EDITOR v0.1.0 · НАСТОЛЬНОЕ ПРИЛОЖЕНИЕ ДЛЯ ЛАБОРАТОРИЙ</div>
-            <div class="hero-grid">
-              <div>
-                <h1 class="hero-title">
-                  Живая схема вашей<br />
-                  <span class="grad">научной установки</span>
-                </h1>
-                <p class="hero-lead">
-                  Собирайте приборы, вакуумные линии, кабели питания, сигналы и PDF-паспорта в одной
-                  локальной программе — без хаоса в таблицах, бумажках и устаревших чертежах.
-                </p>
-                <div class="hero-chips">
-                  <span class="chip"><i style="background: #64d8b0"></i>Газ и вакуум</span>
-                  <span class="chip"><i style="background: #ff8d89"></i>Электропитание</span>
-                  <span class="chip"><i style="background: #63b3ff"></i>Сигналы и датчики</span>
-                  <span class="chip"><i style="background: #f6c177"></i>Электрика и оптика</span>
-                </div>
-                <div class="hero-metrics">
-                  <div class="metric-box">
-                    <strong>PDF → ИИ</strong>
-                    <span>Автосборка карточек приборов с цитатами</span>
-                  </div>
-                  <div class="metric-box">
-                    <strong>88 деталей</strong>
-                    <span>Фланцы, фитинги и кабели уже в базе</span>
-                  </div>
-                  <div class="metric-box">
-                    <strong>100% Офлайн</strong>
-                    <span>Локальный SQLite и 4 языка на лету</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="window-frame hero-window" data-zoom="assets/00-hero-setup.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">DCS Editor — Вакуумный стенд ПВН-2</div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img src="assets/00-hero-setup.png" alt="Схема вакуумного стенда в DCS Editor" />
-                </div>
-              </div>
-            </div>
-            <div class="stage-footer">
-              <span>github.com/ggkguelensan/dcs-editor</span>
-              <span>Стрелки ← → для навигации · Клавиша N — текст озвучки для видео</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 2: WHY NOT VISIO / EXCEL -->
-          <section class="slide" data-index="1">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow amber">ПРОБЛЕМА И РЕШЕНИЕ</div>
-                <h2 class="slide-title">
-                  Почему обычные рисовалки и таблицы подводят в лаборатории?
-                </h2>
-                <p class="slide-subtitle">
-                  Visio, Miro и Excel рисуют красивые прямоугольники, но ничего не знают о реальном
-                  железе вашей установки.
-                </p>
-              </div>
-            </div>
-
-            <div class="compare-grid">
-              <div class="compare-col">
-                <div class="pain-box">
-                  <div class="tag">Боль #1 · Бумага всё стерпит</div>
-                  <h3>В рисовалке можно соединить любую глупость</h3>
-                  <p>
-                    Газовую трубку легко воткнуть в розетку 220 В, а десятивольтовый датчик — в
-                    пятивольтовый вход. Чертёж промолчит.
-                  </p>
-                </div>
-                <div class="arrow-divider">▼ КАК В DCS EDITOR</div>
-                <div class="solve-box">
-                  <div class="tag">Умная физика портов</div>
-                  <h4>Защита от ошибок и подбор переходников</h4>
-                  <p>
-                    Блокирует невозможные стыковки, предупреждает о разнице вольтажа и сам ищет
-                    подходящие кабели и адаптеры в базе.
-                  </p>
-                </div>
-              </div>
-
-              <div class="compare-col">
-                <div class="pain-box">
-                  <div class="tag">Боль #2 · Паутина на экране</div>
-                  <h3>50 переходников превращают схему в спагетти</h3>
-                  <p>
-                    Либо вы рисуете каждый фитинг и тонете в каше линий, либо рисуете упрощённо и
-                    теряете список реальных деталей.
-                  </p>
-                </div>
-                <div class="arrow-divider">▼ КАК В DCS EDITOR</div>
-                <div class="solve-box">
-                  <div class="tag">Два режима + Автовыравнивание</div>
-                  <h4>«Все детали» ↔ «Чистая схема» в 1 клик</h4>
-                  <p>
-                    Вся мелочь прячется внутрь аккуратных линий без потери состава, а кнопка
-                    автовыравнивания сама наводит порядок на чертеже.
-                  </p>
-                </div>
-              </div>
-
-              <div class="compare-col">
-                <div class="pain-box">
-                  <div class="tag">Боль #3 · План путают с реальностью</div>
-                  <h3>Никто не помнит, что реально собрано, а где PDF</h3>
-                  <p>
-                    Мануалы лежат в десятке папок, а на схеме не отличить чей-то старый набросок от
-                    проверенного руками монтажа.
-                  </p>
-                </div>
-                <div class="arrow-divider">▼ КАК В DCS EDITOR</div>
-                <div class="solve-box">
-                  <div class="tag">Честный статус и ИИ-паспорта</div>
-                  <h4>Пунктир для черновиков и разбор PDF через ИИ</h4>
-                  <p>
-                    ИИ сам вытаскивает порты из PDF с прямой цитатой, а любая связь остаётся
-                    пунктиром, пока вы лично её не подтвердите.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>DCS Editor · Концепция продукта</span>
-              <span>Слайд 2 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 3: FEATURE 1 (PDF -> AI CARD) -->
-          <section class="slide" data-index="2">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #1 · АВТОРАЗБОР ДОКУМЕНТАЦИИ</div>
-                <h2 class="slide-title">Закинул PDF-паспорт прибора — ИИ сам собрал карточку</h2>
-                <p class="slide-subtitle">
-                  Больше не нужно перебивать характеристики вручную: программа вытаскивает порты и
-                  сразу показывает строчку в PDF, откуда взята каждая цифра.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>01</strong></div>
-            </div>
-
-            <div class="split-main-side">
-              <div class="window-frame" data-zoom="assets/01-pdf-ai-review.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">
-                    Двухпанельная проверка: карточка ACME MFC-200 + исходный PDF-даташит
-                  </div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img
-                    src="assets/01-pdf-ai-review.png"
-                    alt="Извлечение портов и параметров из PDF-мануала"
-                  />
-                </div>
-              </div>
-
-              <div class="side-stack">
-                <div class="info-card accent-border">
-                  <div class="card-kicker">Никаких фантазий ИИ</div>
-                  <h3>Прямая цитата напротив каждой строки</h3>
-                  <p>
-                    Программа сама сверяет ответ ИИ с текстом страницы PDF. Видите порт или вольтаж
-                    — сразу видите точный абзац в оригинале.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker blue">Удобное ревью</div>
-                  <h3>Правки человека хранятся отдельно</h3>
-                  <p>
-                    Можно подправить любой порт или название перед добавлением в библиотеку —
-                    история того, что предложил ИИ и что изменили вы, сохраняется.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker amber">Безопасная песочница</div>
-                  <h3>Без лишнего доступа к компьютеру</h3>
-                  <p>
-                    Разбор идёт в изолированном Windows-контейнере только по тексту выбранного PDF,
-                    а готовое ревью открывается полностью без интернета.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #1 · Разбор PDF-паспортов</span>
-              <span>Слайд 3 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 4: FEATURE 2 (CONNECTION PROTECTION) -->
-          <section class="slide" data-index="3">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #2 · ЗАЩИТА ОТ ОШИБОК</div>
-                <h2 class="slide-title">Защита от ошибок при соединении приборов</h2>
-                <p class="slide-subtitle">
-                  Невозможно случайно воткнуть оптику или газ в электрический вход — а при разнице
-                  напряжений программа сохранит связь с заметным предупреждением.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>02</strong></div>
-            </div>
-
-            <div class="split-two-equal">
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/02a-port-refusal.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">Попытка соединить оптический выход с электрикой</div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/02a-port-refusal.png"
-                      alt="Отказ при несовместимых типах портов"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag danger">Блокировка</span>
-                  <span>
-                    <strong>Физический конфликт:</strong> программа сразу отклоняет связь и пишет
-                    понятную причину (несовместимые типы или два выхода навстречу).
-                  </span>
-                </div>
-              </div>
-
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/02b-port-warning.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Датчик 0–10 В подключён ко входу АЦП 0–5 В — предупреждение сохранено
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/02b-port-warning.png"
-                      alt="Предупреждение о несовпадении диапазонов напряжения"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag amber">Предупреждение</span>
-                  <span>
-                    <strong>Опасный диапазон (0–10 В → 0–5 В):</strong> связь не блокирует работу,
-                    но вешает постоянный флажок риска, который не пропадёт после перезапуска.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #2 · Контроль типов, направлений и диапазонов</span>
-              <span>Слайд 4 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 5: FEATURE 3 (AUTO ADAPTERS) -->
-          <section class="slide" data-index="4">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #3 · УМНАЯ СТЫКОВКА</div>
-                <h2 class="slide-title">Автоподбор кабелей и переходников</h2>
-                <p class="slide-subtitle">
-                  Соединили два прибора с разными разъёмами — программа сама нашла кратчайшую
-                  цепочку реальных адаптеров и трубок из базы.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>03</strong></div>
-            </div>
-
-            <div class="split-main-side">
-              <div class="window-frame" data-zoom="assets/03-auto-adapters.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">
-                    Автопоиск кратчайшей сборки между разъёмами 3 мм и 6 мм
-                  </div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img
-                    src="assets/03-auto-adapters.png"
-                    alt="Подбор цепочки переходников и трубок"
-                  />
-                </div>
-              </div>
-
-              <div class="side-stack">
-                <div class="info-card accent-border">
-                  <div class="card-kicker">Пример найденной сборки</div>
-                  <h3>Минимум лишних деталей</h3>
-                  <p>Автоматически собирает маршрут с минимальным числом физических элементов:</p>
-                  <div class="chain-diagram">
-                    <span class="chain-node">Выход 3 мм</span>
-                    <span class="chain-arrow">→</span>
-                    <span class="chain-node part">Адаптер 3–10</span>
-                    <span class="chain-arrow">→</span>
-                    <span class="chain-node part">Трубка 10 мм</span>
-                    <span class="chain-arrow">→</span>
-                    <span class="chain-node part">Адаптер 10–6</span>
-                    <span class="chain-arrow">→</span>
-                    <span class="chain-node">Вход 6 мм</span>
-                  </div>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker blue">Понимает реальную механику</div>
-                  <h3>Стандарты, размеры и «папа / мама»</h3>
-                  <p>
-                    Знает синонимы стандартов (DB9 = DE-9, KF = ISO-KF) и правила монтажа: например,
-                    обжимной фитинг Swagelok стыкуется с концом трубки, а не с другим таким же
-                    фитингом.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker amber">Вставка в один клик</div>
-                  <h3>Готовые варианты на выбор</h3>
-                  <p>
-                    Если в базе есть несколько равнозначных переходников — вы просто выбираете
-                    нужный вариант из списка, и все детали встают в линию.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #3 · Автопоиск кратчайших цепочек переходников</span>
-              <span>Слайд 5 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 6: FEATURE 4 (DUMMY VS CONFIRMED) -->
-          <section class="slide" data-index="5">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #4 · ПЛАН ПРОТИВ ФАКТА</div>
-                <h2 class="slide-title">
-                  Чёткая граница между «наброском» и «реально собрано»
-                </h2>
-                <p class="slide-subtitle">
-                  С первого взгляда на экран видно, какие линии только запланированы на бумаге, а
-                  какие уже прикручены и проверены в лаборатории.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>04</strong></div>
-            </div>
-
-            <div class="split-two-equal">
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/04a-dummy-draft.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">Шаг 1 · Новая связь всегда создаётся как черновик</div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/04a-dummy-draft.png"
-                      alt="Пунктирная неподтверждённая связь на схеме"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag amber">Пунктир · Черновик</span>
-                  <span>
-                    <strong>Набросок с ромбом:</strong> программа никогда не считает связь
-                    проверенной сама по себе. Изменили порт или вставили переходник — линия честно
-                    снова станет черновиком.
-                  </span>
-                </div>
-              </div>
-
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/04b-confirmed-link.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">Шаг 2 · Явное подтверждение инженером</div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/04b-confirmed-link.png"
-                      alt="Сплошная подтверждённая пользователем связь"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag mint">Сплошная · Проверено</span>
-                  <span>
-                    <strong>Подтверждено руками:</strong> нажали «Подтвердить соединение» после
-                    реальной сборки — линия стала сплошной, а факт проверки записался в журнал.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #4 · Разделение черновиков и проверенного монтажа</span>
-              <span>Слайд 6 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 7: FEATURE 5 (FULL VS SIMPLIFIED VIEW) -->
-          <section class="slide" data-index="6">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #5 · БОРЬБА С ВИЗУАЛЬНЫМ ШУМОМ</div>
-                <h2 class="slide-title">
-                  Переключение «Все детали» ↔ «Чистая схема» в один клик
-                </h2>
-                <p class="slide-subtitle">
-                  Смотрите каждый фитинг при сборке — или прячьте всю мелочь внутрь линий, чтобы
-                  видеть понятную картину главных приборов и фильтровать только нужные линии.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>05</strong></div>
-            </div>
-
-            <div class="split-two-equal">
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/05a-full-view.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">Полный вид · Каждый кабель, трубка и свободный порт</div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/05a-full-view.png"
-                      alt="Полный вид со всеми промежуточными деталями"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag blue">Полный вид</span>
-                  <span>
-                    <strong>Для монтажа и закупок:</strong> на холсте развёрнуты все промежуточные
-                    трубки, адаптеры и неиспользуемые порты каждого прибора.
-                  </span>
-                </div>
-              </div>
-
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/05b-simplified-view.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Упрощённый вид · Трубка спрятана внутрь линии, состав виден по клику
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/05b-simplified-view.png"
-                      alt="Упрощённый вид схемы со свёрнутым маршрутом"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag mint">Чистая схема + Фильтры</span>
-                  <span>
-                    <strong>Для обзора и докладов:</strong> мелочь свёрнута в один маршрут (состав
-                    открывается кликом), плюс фильтр в 1 клик оставляет только газ или только
-                    питание.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #5 · Полный и упрощённый режимы + фильтрация слоёв</span>
-              <span>Слайд 7 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 8: FEATURE 6 (MAKE IT PRETTY AUTO-LAYOUT) -->
-          <section class="slide" data-index="7">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #6 · АВТОНАВЕДЕНИЕ ПОРЯДКА</div>
-                <h2 class="slide-title">Кнопка «Сделать красиво» — автовыравнивание схемы</h2>
-                <p class="slide-subtitle">
-                  Накидали приборы как попало — одна кнопка выстраивает аккуратный инженерный
-                  чертёж с прямоугольными линиями, которые сами огибают карточки.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>06</strong></div>
-            </div>
-
-            <div class="split-main-side">
-              <div class="window-frame" data-zoom="assets/06-auto-layout.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">
-                    Предпросмотр автоматической раскладки стенда перед сохранением
-                  </div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img
-                    src="assets/06-auto-layout.png"
-                    alt="Автоматическое выравнивание схемы с предпросмотром"
-                  />
-                </div>
-              </div>
-
-              <div class="side-stack">
-                <div class="info-card accent-border">
-                  <div class="card-kicker">Безопасная примерка</div>
-                  <h3>Сначала предпросмотр — потом сохранение</h3>
-                  <p>
-                    Программа ничего не ломает молча: показывает новую раскладку с кнопками
-                    «Применить» и «Отменить», а любое выравнивание откатывается одним нажатием
-                    Ctrl+Z.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker blue">Умные линии при перетаскивании</div>
-                  <h3>Провода сами обходят соседние приборы</h3>
-                  <p>
-                    Двигаете одну карточку мышкой — остальные приборы стоят на месте, а линии
-                    автоматически перестраивают прямоугольный маршрут в обход карточек.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker amber">Своя раскладка для каждого вида</div>
-                  <h3>Отдельный порядок для полного и чистого вида</h3>
-                  <p>
-                    Свёрнутые боковые панели освобождают весь экран под схему, а координаты приборов
-                    бережно сохраняются даже при включённых фильтрах.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #6 · Автоматическая раскладка и умная трассировка линий</span>
-              <span>Слайд 8 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 9: FEATURE 7 (88-PART CATALOG & SAFE REVISIONS) -->
-          <section class="slide" data-index="8">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #7 · БИБЛИОТЕКА ОБОРУДОВАНИЯ</div>
-                <h2 class="slide-title">
-                  Готовая база на 88 деталей и безопасные правки в каталоге
-                </h2>
-                <p class="slide-subtitle">
-                  Популярные вакуумные фланцы, фитинги, кабели и разъёмы уже внутри — а изменение
-                  шаблона в базе никогда не развалит ваши старые проекты.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>07</strong></div>
-            </div>
-
-            <div class="split-two-equal">
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/07a-catalog-models.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Локальный каталог моделей (88 готовых шаблонов с документацией)
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/07a-catalog-models.png"
-                      alt="Каталог на 88 моделей оборудования и соединителей"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag mint">88 шаблонов из коробки</span>
-                  <span>
-                    <strong>Мгновенный поиск и фильтры:</strong> приборы Keysight и Vaisala, фитинги
-                    Swagelok и Festo QS, фланцы KF / CF / ISO, кабели GPIB, BNC, SMA, D-sub и USB.
-                  </span>
-                </div>
-              </div>
-
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/07b-catalog-connectors.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Отдельный справочник стандартов разъёмов и ответных частей
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/07b-catalog-connectors.png"
-                      alt="Каталог типов разъёмов в DCS Editor"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag blue">Защита старых схем</span>
-                  <span>
-                    <strong>Версии моделей:</strong> если поменять порты у прибора в каталоге,
-                    создаётся новая ревизия — уже собранные схемы остаются целыми и обновляются по
-                    вашей команде.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #7 · Эталонный каталог и версионирование моделей</span>
-              <span>Слайд 9 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 10: FEATURE 8 (SPATIAL MOUNTING) -->
-          <section class="slide" data-index="9">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #8 · ФИЗИЧЕСКИЙ МОНТАЖ</div>
-                <h2 class="slide-title">
-                  Понятно не только «что куда подключено», но и «что где закреплено»
-                </h2>
-                <p class="slide-subtitle">
-                  В реальном эксперименте важны не только провода: отмечайте, какой датчик стоит
-                  внутри камеры, а какой нагреватель намотан вокруг трубы.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>08</strong></div>
-            </div>
-
-            <div class="split-main-side">
-              <div class="window-frame" data-zoom="assets/08-spatial-mounting.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">
-                    Пространственные связи поверх схемы без выдумывания фейковых портов
-                  </div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img
-                    src="assets/08-spatial-mounting.png"
-                    alt="Пространственное расположение элементов установки"
-                  />
-                </div>
-              </div>
-
-              <div class="side-stack">
-                <div class="info-card accent-border">
-                  <div class="card-kicker">5 типов реального расположения</div>
-                  <h3>Физика эксперимента как на ладони</h3>
-                  <div class="spatial-list">
-                    <div class="spatial-pill"><b>Внутри</b> — датчик в камере</div>
-                    <div class="spatial-pill"><b>Вокруг</b> — нагрев на трубе</div>
-                    <div class="spatial-pill"><b>Сквозь</b> — ввод через фланец</div>
-                    <div class="spatial-pill"><b>На / К</b> — крепёж на корпусе</div>
-                  </div>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker blue">Не путается с кабелями</div>
-                  <h3>Отдельный слой и своя проверка</h3>
-                  <p>
-                    Пространственные связи рисуются собственным стилем, подтверждаются отдельно и
-                    при необходимости скрываются фильтром одним кликом.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker amber">Бережное редактирование + Ctrl+Z</div>
-                  <h3>Детали не исчезают бесследно</h3>
-                  <p>
-                    Удалили связь — переходники остаются на виду как свободные детали, а любое
-                    случайное удаление мгновенно отменяется по Ctrl+Z.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #8 · Пространственный монтаж и безопасная правка</span>
-              <span>Слайд 10 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 11: FEATURE 9 (GUIDED DIAGNOSTICS) -->
-          <section class="slide" data-index="10">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #9 · ВСТРОЕННЫЙ РЕВИЗОР</div>
-                <h2 class="slide-title">Умный список недоделок с кнопкой «Починить»</h2>
-                <p class="slide-subtitle">
-                  Пошаговая диагностика сама находит забытые черновики, локальные костыли и
-                  конфликты на схеме — и простым языком подсказывает, как их закрыть.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>09</strong></div>
-            </div>
-
-            <div class="split-main-side">
-              <div class="window-frame" data-zoom="assets/09-guided-diagnostics.png">
-                <div class="window-bar">
-                  <div class="window-dots"><i></i><i></i><i></i></div>
-                  <div class="window-caption">
-                    Пошаговая диагностика: описание проблемы, понятный пример и переход к объекту
-                  </div>
-                  <div class="window-zoom-hint">Клик для увеличения</div>
-                </div>
-                <div class="window-img-wrap">
-                  <img
-                    src="assets/09-guided-diagnostics.png"
-                    alt="Панель пошаговой диагностики проблем схемы"
-                  />
-                </div>
-              </div>
-
-              <div class="side-stack">
-                <div class="info-card accent-border">
-                  <div class="card-kicker">Человеческим языком</div>
-                  <h3>Суть проблемы + жизненный пример</h3>
-                  <p>
-                    Никаких загадочных кодов ошибок: программа пишет, какие именно приборы затронуты,
-                    приводит понятный пример и ведёт по списку шаг за шагом («1 из 13»).
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker blue">Прыжок к месту поломки</div>
-                  <h3>Кнопка «Открыть проблемный объект»</h3>
-                  <p>
-                    Не нужно искать мелкий порт глазами на большой схеме — один клик сразу выделяет
-                    нужный узел или связь и открывает панель исправления.
-                  </p>
-                </div>
-                <div class="info-card">
-                  <div class="card-kicker amber">Честный учёт</div>
-                  <h3>Отложенная проблема не считается решённой</h3>
-                  <p>
-                    Пункт можно пропустить, чтобы вернуться позже — в локальной базе сохраняется,
-                    когда проблема появилась и когда была реально устранена.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #9 · Пошаговая диагностика установки</span>
-              <span>Слайд 11 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 12: FEATURE 10 (OFFLINE + ZIP + 4 LANGUAGES) -->
-          <section class="slide" data-index="11">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">КИЛЛЕР-ФИЧА #10 · АВТОНОМНОСТЬ И МУЛЬТИЯЗЫЧНОСТЬ</div>
-                <h2 class="slide-title">Работает без интернета на твоём ПК + 4 языка на лету</h2>
-                <p class="slide-subtitle">
-                  Никаких облаков: база установки и просмотр ZIP-архивов живут локально на вашем
-                  компьютере, а язык интерфейса и предупреждений меняется в один клик.
-                </p>
-              </div>
-              <div class="feature-num-pill"><span class="lbl">ФИЧА</span><strong>10</strong></div>
-            </div>
-
-            <div class="split-two-equal">
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/10a-offline-zip.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Локальный разбор ZIP-архива лаборатории (PDF, PNG и заметки Markdown)
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/10a-offline-zip.png"
-                      alt="Офлайн-просмотр ZIP-архива с PDF-документацией"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag mint">100% Local-First</span>
-                  <span>
-                    <strong>Полная приватность лаборатории:</strong> SQLite-база на диске и
-                    встроенный движок PDFium открывают архивы документации даже с выключенным
-                    интернетом.
-                  </span>
-                </div>
-              </div>
-
-              <div class="dual-col">
-                <div class="window-frame" data-zoom="assets/10b-multilang-kk.png">
-                  <div class="window-bar">
-                    <div class="window-dots"><i></i><i></i><i></i></div>
-                    <div class="window-caption">
-                      Интерфейс и сохранённые предупреждения на казахском языке (RU · KK · EN · DE)
-                    </div>
-                    <div class="window-zoom-hint">Увеличить</div>
-                  </div>
-                  <div class="window-img-wrap">
-                    <img
-                      src="assets/10b-multilang-kk.png"
-                      alt="Мгновенный перевод интерфейса и предупреждений на 4 языка"
-                    />
-                  </div>
-                </div>
-                <div class="status-banner">
-                  <span class="status-tag blue">RU · KK · EN · DE</span>
-                  <span>
-                    <strong>Для международных команд:</strong> интерфейс и все предупреждения
-                    переводятся мгновенно, но ваши названия приборов и заметки остаются нетронутыми.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stage-footer">
-              <span>Киллер-фича #10 · Офлайн-архитектура и 4 языка интерфейса</span>
-              <span>Слайд 12 / 13</span>
-            </div>
-          </section>
-
-          <!-- SLIDE 13: SUMMARY MATRIX -->
-          <section class="slide" data-index="12">
-            <div class="slide-top">
-              <div class="slide-heading-group">
-                <div class="eyebrow">ИТОГ · ВСЕ ВОЗМОЖНОСТИ В ОДНОЙ ПРОГРАММЕ</div>
-                <h2 class="slide-title">10 причин перевести установку в DCS Editor</h2>
-                <p class="slide-subtitle">
-                  Нажмите на любую карточку ниже, чтобы быстро вернуться к нужному слайду при
-                  обсуждении.
-                </p>
-              </div>
-            </div>
-
-            <div class="summary-grid">
-              <div class="summary-tile" data-goto="2">
-                <span class="num">01</span>
-                <div>
-                  <h3>PDF → Карточка через ИИ</h3>
-                  <p>Автосборка портов и характеристик с прямой цитатой из документа.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="3">
-                <span class="num">02</span>
-                <div>
-                  <h3>Защита от ошибок</h3>
-                  <p>Блокирует несовместимые порты и предупреждает о разнице напряжений.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="4">
-                <span class="num">03</span>
-                <div>
-                  <h3>Автоподбор переходников</h3>
-                  <p>Сам ищет кратчайшую цепочку кабелей, трубок и адаптеров из базы.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="5">
-                <span class="num">04</span>
-                <div>
-                  <h3>Набросок vs Проверено</h3>
-                  <p>Пунктир для планов, сплошная линия — только после реальной проверки.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="6">
-                <span class="num">05</span>
-                <div>
-                  <h3>Все детали ↔ Чистая схема</h3>
-                  <p>Сворачивание мелочи внутрь линий и фильтры по газу, питанию и сигналам.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="7">
-                <span class="num">06</span>
-                <div>
-                  <h3>Кнопка «Сделать красиво»</h3>
-                  <p>Автовыравнивание чертежа с предпросмотром и умным обходом карточек.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="8">
-                <span class="num">07</span>
-                <div>
-                  <h3>База на 88 деталей</h3>
-                  <p>Готовые фланцы, фитинги и кабели + обновление моделей без поломки схем.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="9">
-                <span class="num">08</span>
-                <div>
-                  <h3>Кто где закреплён</h3>
-                  <p>Датчик внутри камеры, нагрев вокруг трубы — поверх портовой схемы.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="10">
-                <span class="num">09</span>
-                <div>
-                  <h3>Список недоделок</h3>
-                  <p>Пошаговая диагностика с примерами и прыжком к проблемному месту.</p>
-                </div>
-              </div>
-              <div class="summary-tile" data-goto="11">
-                <span class="num">10</span>
-                <div>
-                  <h3>100% Офлайн + 4 языка</h3>
-                  <p>Локальный SQLite, просмотр ZIP с PDF без сети и RU · KK · EN · DE.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="summary-footer">
-              <div>
-                <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 4px">
-                  РЕПОЗИТОРИЙ ПРОДУКТА
-                </div>
-                <div class="repo">github.com/ggkguelensan/dcs-editor</div>
-              </div>
-              <div style="text-align: right; font-size: 17px; color: var(--text-secondary)">
-                Windows x64 Desktop · Electron + SQLite · Готов к записи видеообзора
-              </div>
-            </div>
-          </section>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a href="#top" class="brand-link">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="3" width="8" height="7" rx="1.8" stroke="#0078D4" stroke-width="2" />
+              <rect x="14" y="3" width="8" height="7" rx="1.8" stroke="#1B1B1D" stroke-width="2" />
+              <rect x="8" y="14" width="8" height="7" rx="1.8" stroke="#0078D4" stroke-width="2" />
+              <path d="M10 6.5H14M12 6.5V14" stroke="#0078D4" stroke-width="2" />
+            </svg>
+            <span>DCS Editor</span>
+          </a>
+          <nav class="nav-links" aria-label="Разделы">
+            <a href="#pdf-review">Паспорта PDF</a>
+            <a href="#port-safety">Соединения</a>
+            <a href="#adapters">Переходники</a>
+            <a href="#views">Схема</a>
+            <a href="#catalog">Каталог</a>
+            <a href="#diagnostics">Диагностика</a>
+            <a href="#offline">Офлайн</a>
+          </nav>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn-ghost" id="btn-toggle-notes" title="Клавиша N">
+            Текст для видео (N)
+          </button>
+          <a
+            class="btn-primary"
+            href="https://github.com/ggkguelensan/dcs-editor"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M0 2.3l6.5-.9v6.2H0V2.3zm7.3-1L16 0v7.6H7.3V1.3zM0 8.4h6.5v6.2L0 13.7V8.4zm7.3 0H16V16l-8.7-1.2V8.4z" />
+            </svg>
+            <span>Windows x64 · v0.1.0</span>
+          </a>
         </div>
       </div>
+    </header>
 
-      <!-- Editable Speaker Notes & Video Script Drawer -->
-      <aside id="notes-drawer">
-        <div class="notes-inner">
-          <div class="notes-editor-col">
-            <div class="notes-header">
-              <span>
-                <strong id="notes-slide-label">СЛАЙД 01</strong> · Текст озвучки для видео (можно
-                редактировать прямо здесь — сохраняется автоматически)
-              </span>
-              <span id="notes-save-indicator">Сохранено локально</span>
-            </div>
-            <textarea
-              id="narration-input"
-              spellcheck="false"
-              placeholder="Текст диктора для этого слайда..."
-            ></textarea>
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero" data-scene="0">
+        <div class="container">
+          <div class="hero-copy">
+            <h1 class="hero-name">DCS Editor</h1>
+            <p class="hero-thesis">
+              <a href="#pdf-review">Разбирайте</a> PDF-паспорта приборов,
+              <a href="#port-safety">проверяйте</a> совместимость портов,
+              <a href="#adapters">подбирайте</a> переходники и
+              <a href="#offline">ведите</a> точную схему научной установки локально на своём ПК.
+            </p>
           </div>
-          <div class="notes-actions-col">
-            <div class="timing-stats">
-              <div>Хронометраж слайда: <b id="stat-slide-sec">~22 сек</b></div>
-              <div>Слов на слайде: <b id="stat-slide-words">0</b></div>
-              <div>Общая длина ролика (13 сцен): <b id="stat-total-sec">~4 мин 40 сек</b></div>
+          <div class="hero-workbench">
+            <div class="app-shot" data-zoom="assets/00-hero-setup.png">
+              <img
+                src="assets/00-hero-setup.png"
+                alt="DCS Editor — схема вакуумного стенда с газовыми, силовыми и сигнальными линиями"
+              />
             </div>
-            <div class="drawer-btns">
-              <button class="drawer-btn primary" id="btn-export-json">
-                Скачать scenes.json для видео
+          </div>
+          <p class="hero-caption">
+            Вакуумный стенд ПВН-2 в DCS Editor: газовые магистрали, питание 24 В и сигнальные цепи на
+            одном холсте. Нажмите на любой скриншот для полного размера.
+          </p>
+        </div>
+      </section>
+
+      <!-- 1. PDF -> CARD -->
+      <section class="band" id="pdf-review" data-scene="1">
+        <div class="container feature-row">
+          <div class="feature-text">
+            <h2>Карточка прибора из PDF за минуту</h2>
+            <p>
+              Загрузите мануал прибора — программа вытащит порты, разъёмы и характеристики в
+              структурированную таблицу. Напротив каждой строки сохраняется прямая цитата и страница
+              исходного PDF, чтобы сразу сверить любую цифру с документом.
+            </p>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/01-pdf-ai-review.png">
+              <img
+                src="assets/01-pdf-ai-review.png"
+                alt="Двухпанельная проверка извлечённых портов прибора и исходного PDF-документа"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PORT PROTECTION (2 STATES) -->
+      <section class="band alt" id="port-safety" data-scene="2">
+        <div class="container feature-row" data-switcher>
+          <div class="feature-text">
+            <h2>Защита от ошибок на портах</h2>
+            <p>
+              Оптику или газовую трубку нельзя случайно подключить к электрическому входу —
+              соединение сразу отклоняется с объяснением причины. Если же выход 0–10 В подан на вход
+              0–5 В, связь сохранится с постоянным предупреждением.
+            </p>
+            <div class="state-links">
+              <button
+                type="button"
+                class="state-btn active"
+                data-src="assets/02b-port-warning.png"
+                data-caption="Выход датчика 0–10 В подключён ко входу АЦП 0–5 В — предупреждение сохраняется в проекте"
+              >
+                Предупреждение о разнице напряжений <span class="chev">›</span>
               </button>
-              <button class="drawer-btn" id="btn-reset-notes">Сбросить правки текста</button>
+              <button
+                type="button"
+                class="state-btn"
+                data-src="assets/02a-port-refusal.png"
+                data-caption="Попытка соединить оптический выход с электрическим входом отклонена с указанием причины"
+              >
+                Блокировка несовместимых типов портов <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/02b-port-warning.png">
+              <img
+                src="assets/02b-port-warning.png"
+                alt="Проверка совместимости портов и диапазонов напряжения"
+              />
+            </div>
+            <div class="visual-controls">
+              <span class="visual-state-caption">
+                Выход датчика 0–10 В подключён ко входу АЦП 0–5 В — предупреждение сохраняется в
+                проекте
+              </span>
+              <div class="circle-btns">
+                <button type="button" class="circle-btn" data-prev aria-label="Предыдущий кадр">
+                  ‹
+                </button>
+                <button type="button" class="circle-btn" data-next aria-label="Следующий кадр">
+                  ›
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </aside>
-    </div>
+      </section>
 
-    <!-- Floating HUD -->
-    <nav id="hud-bar" aria-label="Управление презентацией">
-      <button class="hud-btn" id="btn-prev" title="Предыдущий слайд (←)">← Назад</button>
-      <span class="hud-counter" id="hud-counter">01 / 13</span>
-      <button class="hud-btn" id="btn-next" title="Следующий слайд (→)">Далее →</button>
-      <button class="hud-btn" id="btn-grid" title="Все слайды (G)">Сетка (G)</button>
-      <button class="hud-btn" id="btn-notes" title="Текст озвучки для видео (N)">
-        Текст видео (N)
-      </button>
-      <button class="hud-btn" id="btn-clean" title="Скрыть кнопки для записи видео (C)">
-        Кадр (C)
-      </button>
-      <button class="hud-btn" id="btn-full" title="Полный экран (F)">Экран (F)</button>
-    </nav>
+      <!-- 3. AUTO ADAPTERS -->
+      <section class="band" id="adapters" data-scene="3">
+        <div class="container feature-row">
+          <div class="feature-text">
+            <h2>Автоподбор кабелей и переходников</h2>
+            <p>
+              Соедините два прибора с разными разъёмами — программа сама найдёт в библиотеке
+              кратчайшую цепочку реальных трубок, кабелей и переходников с учётом стандарта, размера
+              и ответных частей «папа / мама».
+            </p>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/03-auto-adapters.png">
+              <img
+                src="assets/03-auto-adapters.png"
+                alt="Автоматический подбор кратчайшей цепочки переходников между разъёмами"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <!-- Slide Overview Modal -->
-    <div id="overview-modal">
-      <div class="overview-top">
-        <h2>Все слайды и раскадровка видео (13 сцен)</h2>
-        <button class="drawer-btn" id="btn-close-grid">Закрыть (Esc)</button>
+      <!-- 4. DUMMY VS CONFIRMED (2 STATES) -->
+      <section class="band alt" id="verification" data-scene="4">
+        <div class="container feature-row" data-switcher>
+          <div class="feature-text">
+            <h2>Набросок отдельно от собранного железа</h2>
+            <p>
+              Каждая новая линия создаётся пунктиром как черновик и становится сплошной только после
+              явного подтверждения инженером. Если позже заменить переходник или изменить порт,
+              линия автоматически вернётся в черновик.
+            </p>
+            <div class="state-links">
+              <button
+                type="button"
+                class="state-btn active"
+                data-src="assets/04a-dummy-draft.png"
+                data-caption="Новая линия рисуется пунктиром с ромбом, пока монтаж не проверен вживую"
+              >
+                Черновой набросок (пунктир) <span class="chev">›</span>
+              </button>
+              <button
+                type="button"
+                class="state-btn"
+                data-src="assets/04b-confirmed-link.png"
+                data-caption="После нажатия «Подтвердить соединение» линия становится сплошной"
+              >
+                Проверенное руками соединение <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/04a-dummy-draft.png">
+              <img
+                src="assets/04a-dummy-draft.png"
+                alt="Разделение черновых и подтверждённых связей"
+              />
+            </div>
+            <div class="visual-controls">
+              <span class="visual-state-caption">
+                Новая линия рисуется пунктиром с ромбом, пока монтаж не проверен вживую
+              </span>
+              <div class="circle-btns">
+                <button type="button" class="circle-btn" data-prev aria-label="Предыдущий кадр">
+                  ‹
+                </button>
+                <button type="button" class="circle-btn" data-next aria-label="Следующий кадр">
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FULL VS SIMPLIFIED VIEW (2 STATES) -->
+      <section class="band" id="views" data-scene="5">
+        <div class="container feature-row" data-switcher>
+          <div class="feature-text">
+            <h2>Все детали или чистая схема в один клик</h2>
+            <p>
+              Упрощённый вид прячет десятки промежуточных кабелей, трубок и переходников внутрь
+              линий, оставляя на экране только основные приборы. Состав любого маршрута открывается
+              по клику, а фильтры позволяют оставить только вакуум, питание или сигналы.
+            </p>
+            <div class="state-links">
+              <button
+                type="button"
+                class="state-btn active"
+                data-src="assets/05b-simplified-view.png"
+                data-caption="Упрощённый вид: промежуточная трубка свёрнута внутрь маршрута, её состав открыт справа"
+              >
+                Чистая схема со свёрнутыми деталями <span class="chev">›</span>
+              </button>
+              <button
+                type="button"
+                class="state-btn"
+                data-src="assets/05a-full-view.png"
+                data-caption="Полный вид: развёрнут каждый физический сегмент, фитинг и свободный порт"
+              >
+                Полный вид со всеми элементами <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/05b-simplified-view.png">
+              <img
+                src="assets/05b-simplified-view.png"
+                alt="Переключение между упрощённым и полным видом схемы"
+              />
+            </div>
+            <div class="visual-controls">
+              <span class="visual-state-caption">
+                Упрощённый вид: промежуточная трубка свёрнута внутрь маршрута, её состав открыт
+                справа
+              </span>
+              <div class="circle-btns">
+                <button type="button" class="circle-btn" data-prev aria-label="Предыдущий кадр">
+                  ‹
+                </button>
+                <button type="button" class="circle-btn" data-next aria-label="Следующий кадр">
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. AUTO-LAYOUT -->
+      <section class="band alt" id="layout" data-scene="6">
+        <div class="container feature-row">
+          <div class="feature-text">
+            <h2>Ровный чертёж одной кнопкой</h2>
+            <p>
+              Автоматическая укладка выстраивает разбросанные карточки по потоку линий и прокладывает
+              прямоугольные маршруты. Перед сохранением показывается предпросмотр, а при ручном
+              перетаскивании прибора линии сами огибают соседние карточки.
+            </p>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/06-auto-layout.png">
+              <img
+                src="assets/06-auto-layout.png"
+                alt="Предпросмотр автоматического выравнивания схемы"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 88-PART CATALOG (2 STATES) -->
+      <section class="band" id="catalog" data-scene="7">
+        <div class="container feature-row" data-switcher>
+          <div class="feature-text">
+            <h2>88 деталей в базе и безопасные версии</h2>
+            <p>
+              Из коробки доступны вакуумные фланцы, фитинги, кабели и приборные разъёмы: Swagelok,
+              Festo QS, KF/CF, GPIB, BNC, D-sub и USB. Изменение портов у модели в каталоге создаёт
+              новую ревизию и не ломает уже собранные схемы.
+            </p>
+            <div class="state-links">
+              <button
+                type="button"
+                class="state-btn active"
+                data-src="assets/07a-catalog-models.png"
+                data-caption="Локальный каталог моделей с фильтрами по категориям, классу и типам портов"
+              >
+                Каталог моделей оборудования <span class="chev">›</span>
+              </button>
+              <button
+                type="button"
+                class="state-btn"
+                data-src="assets/07b-catalog-connectors.png"
+                data-caption="Отдельный справочник стандартов разъёмов, числа контактов и ответных частей"
+              >
+                Справочник типов разъёмов <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/07a-catalog-models.png">
+              <img
+                src="assets/07a-catalog-models.png"
+                alt="Встроенный каталог на 88 моделей компонентов"
+              />
+            </div>
+            <div class="visual-controls">
+              <span class="visual-state-caption">
+                Локальный каталог моделей с фильтрами по категориям, классу и типам портов
+              </span>
+              <div class="circle-btns">
+                <button type="button" class="circle-btn" data-prev aria-label="Предыдущий кадр">
+                  ‹
+                </button>
+                <button type="button" class="circle-btn" data-next aria-label="Следующий кадр">
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SPATIAL MOUNTING -->
+      <section class="band alt" id="spatial" data-scene="8">
+        <div class="container feature-row">
+          <div class="feature-text">
+            <h2>Кто где закреплён физически</h2>
+            <p>
+              Помимо кабелей и трубок можно зафиксировать реальный монтаж в установке: термопара
+              находится внутри вакуумной камеры, нагреватель намотан вокруг трубы, датчик закреплён
+              на корпусе или проходит сквозь фланец.
+            </p>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/08-spatial-mounting.png">
+              <img
+                src="assets/08-spatial-mounting.png"
+                alt="Пространственные связи физического монтажа на схеме"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. GUIDED DIAGNOSTICS -->
+      <section class="band" id="diagnostics" data-scene="9">
+        <div class="container feature-row">
+          <div class="feature-text">
+            <h2>Пошаговая проверка недоделок</h2>
+            <p>
+              Диагностика сканирует установку на забытые черновики, несовпадения типов и локальные
+              правки портов, простым языком объясняет суть проблемы с примером и одной кнопкой
+              открывает нужный узел на холсте.
+            </p>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/09-guided-diagnostics.png">
+              <img
+                src="assets/09-guided-diagnostics.png"
+                alt="Пошаговая диагностика проблем схемы с примерами и переходом к объекту"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. OFFLINE + 4 LANGUAGES (2 STATES) -->
+      <section class="band alt" id="offline" data-scene="10">
+        <div class="container feature-row" data-switcher>
+          <div class="feature-text">
+            <h2>Полностью офлайн и на 4 языках</h2>
+            <p>
+              Все проекты, ревизии и журнал изменений хранятся локально в SQLite на компьютере
+              лаборатории. Встроенный просмотрщик открывает ZIP-архивы с PDF, схемами и заметками
+              без сети, а интерфейс и предупреждения мгновенно переключаются между русским,
+              казахским, английским и немецким.
+            </p>
+            <div class="state-links">
+              <button
+                type="button"
+                class="state-btn active"
+                data-src="assets/10a-offline-zip.png"
+                data-caption="Офлайн-просмотр локального ZIP-архива с рендерингом PDF-страниц через встроенный PDFium"
+              >
+                Разбор ZIP-архивов документации без сети <span class="chev">›</span>
+              </button>
+              <button
+                type="button"
+                class="state-btn"
+                data-src="assets/10b-multilang-kk.png"
+                data-caption="Переключение интерфейса и предупреждений на казахский язык без изменения пользовательских имён"
+              >
+                Мгновенный перевод RU · KK · EN · DE <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+          <div class="feature-visual">
+            <div class="app-shot" data-zoom="assets/10a-offline-zip.png">
+              <img
+                src="assets/10a-offline-zip.png"
+                alt="Офлайн-просмотр ZIP-архива и мультиязычный интерфейс"
+              />
+            </div>
+            <div class="visual-controls">
+              <span class="visual-state-caption">
+                Офлайн-просмотр локального ZIP-архива с рендерингом PDF-страниц через встроенный
+                PDFium
+              </span>
+              <div class="circle-btns">
+                <button type="button" class="circle-btn" data-prev aria-label="Предыдущий кадр">
+                  ‹
+                </button>
+                <button type="button" class="circle-btn" data-next aria-label="Следующий кадр">
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM SUMMARY BAND -->
+      <section class="arch-band" data-scene="11">
+        <div class="container">
+          <div class="arch-header">
+            <h2>Создан для реальной лабораторной работы</h2>
+            <p>
+              Настольное приложение на Electron и SQLite без привязки к облакам, лишних подписок и
+              потери истории изменений установки.
+            </p>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-col">
+              <h3>Локальная база SQLite</h3>
+              <p>
+                Модели, ревизии портов, черновики PDF-разбора и журнал аудита живут в одном профиле
+                на вашем диске и открываются мгновенно.
+              </p>
+            </div>
+            <div class="arch-col">
+              <h3>Бережное редактирование</h3>
+              <p>
+                Удаление линии не уничтожает пассивные детали в составе тракта, а любое действие на
+                холсте отменяется по Ctrl+Z в рамках сессии.
+              </p>
+            </div>
+            <div class="arch-col">
+              <h3>Проверено на реальном окне</h3>
+              <p>
+                Каждый сценарий работы — от импорта каталога до укладки графа и локализации —
+                покрыт сквозными тестами реального Windows-приложения.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>DCS Editor v0.1.0 · Настольный редактор схем научных установок</span>
+        <span>
+          <a href="https://github.com/ggkguelensan/dcs-editor" target="_blank" rel="noopener">
+            github.com/ggkguelensan/dcs-editor
+          </a>
+          · Стрелки ↑ ↓ для пошагового просмотра · Клавиша N — текст озвучки для видео
+        </span>
       </div>
-      <div class="overview-cards" id="overview-cards"></div>
-    </div>
+    </footer>
 
-    <!-- Full-HD Screenshot Zoom Lightbox -->
+    <!-- Collapsible Video Script Editor (N) -->
+    <aside id="notes-drawer" aria-label="Сценарий озвучки для видео">
+      <div class="notes-wrap">
+        <div>
+          <div class="notes-head">
+            <strong id="notes-title">Сцена 01 · Обзор DCS Editor</strong>
+            <span id="notes-saved">Автосохранение включено</span>
+          </div>
+          <textarea
+            id="narration-input"
+            spellcheck="false"
+            placeholder="Текст озвучки для текущего раздела..."
+          ></textarea>
+        </div>
+        <div class="notes-side">
+          <div class="notes-meta">
+            <div>Текущая сцена: <b id="stat-scene">01 / 12</b></div>
+            <div>Длина реплики: <b id="stat-sec">~22 сек</b> (<b id="stat-words">0</b> сл.)</div>
+            <div>Весь ролик: <b id="stat-total">~4 мин 20 сек</b></div>
+          </div>
+          <div class="notes-btns">
+            <div class="notes-step-row">
+              <button type="button" class="btn-ghost" id="btn-prev-scene">← Пред.</button>
+              <button type="button" class="btn-ghost" id="btn-next-scene">След. →</button>
+            </div>
+            <button type="button" class="btn-primary" id="btn-export-json" style="justify-content: center">
+              Скачать scenes.json
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Full-size screenshot zoom -->
     <div id="lightbox" title="Нажмите или Esc, чтобы закрыть">
-      <img id="lightbox-img" src="" alt="Увеличенный скриншот DCS Editor" />
+      <img id="lightbox-img" src="" alt="Скриншот DCS Editor в полном размере" />
     </div>
 
     <script>
       const DEFAULT_SCENES = [
         {
           id: '01-hero',
-          title: 'Живая схема вашей научной установки',
+          title: 'Обзор DCS Editor',
           narration:
-            'В любой научной лаборатории установка постоянно меняется: добавили новый датчик, перекрутили газовую трубку, поставили переходник. Через полгода никто уже не помнит, что куда подключено, а мануалы валяются в десятке папок. DCS Editor решает эту боль — это локальная программа, которая превращает разрозненные приборы и PDF-паспорта в точную, понятную и живую схему вашей установки.',
+            'В научной лаборатории установка постоянно меняется: добавили датчик, переставили газовую линию, поставили переходник. DCS Editor собирает приборы, кабели, вакуумные тракты и PDF-паспорта в одну точную локальную схему на вашем компьютере.',
         },
         {
-          id: '02-why',
-          title: 'Почему рисовалки и таблицы подводят?',
+          id: '02-pdf-review',
+          title: 'Карточка прибора из PDF за минуту',
           narration:
-            'Обычные рисовалки вроде Visio или Miro не знают законов физики: там легко соединить газовую трубку с розеткой, и программа промолчит. А когда на схеме появляется пятьдесят переходников, она превращается в нечитаемую паутину. DCS Editor устроен иначе: он понимает типы портов, сам читает документацию и чётко отделяет черновые наброски от реально проверенного железа.',
+            'Больше не нужно перебивать характеристики вручную. Загружаете PDF-мануал, и программа вытаскивает порты, разъёмы и параметры в таблицу, оставляя напротив каждой строки прямую цитату и страницу исходного документа для быстрой проверки.',
         },
         {
-          id: '03-feature-1',
-          title: '#1 · Закинул PDF-паспорт — ИИ сам собрал карточку',
+          id: '03-port-safety',
+          title: 'Защита от ошибок на портах',
           narration:
-            'Первая киллер-фича — больше не нужно перебивать характеристики приборов вручную. Загружаете PDF-мануал, и встроенный ИИ сам вытаскивает все порты, разъёмы и параметры в аккуратную таблицу. Главное — напротив каждой цифры есть прямая цитата и номер страницы в документе. Один клик — и вы сразу видите исходный абзац в PDF, чтобы убедиться, что ИИ ничего не выдумал.',
+            'Оптический или газовый выход не получится случайно подключить к электрическому входу — соединение сразу отклоняется с объяснением причины. А если десятивольтовый датчик подключён к пятивольтовому входу АЦП, связь сохранится с заметным предупреждением.',
         },
         {
-          id: '04-feature-2',
-          title: '#2 · Защита от ошибок при соединении приборов',
+          id: '04-adapters',
+          title: 'Автоподбор кабелей и переходников',
           narration:
-            'Вторая фича — встроенная защита от ошибок. Программа просто не даст случайно соединить оптический выход с электрическим входом или столкнуть два выхода лбами — сразу покажет понятную причину отказа. А если физически соединить можно, но датчик выдаёт до десяти вольт на пятивольтовый вход контроллера — связь сохранится, но с заметным предупреждением о выходе за диапазон.',
+            'Когда у приборов разные разъёмы или диаметры трубок, DCS Editor сам находит по базе кратчайшую цепочку реальных кабелей и адаптеров с учётом стандарта, размера и ответных частей папа-мама.',
         },
         {
-          id: '05-feature-3',
-          title: '#3 · Автоподбор кабелей и переходников',
+          id: '05-verification',
+          title: 'Набросок отдельно от собранного железа',
           narration:
-            'Третья фича — автоматический подбор переходников. Допустим, у одного прибора выход три миллиметра, а у другого вход шесть, или разные стандарты разъёмов. Соединяете их на схеме, и DCS Editor сам находит по базе кратчайшую цепочку реальных трубок, кабелей и адаптеров с учётом размеров и пола разъёмов — папа к маме.',
+            'Любая новая связь сначала рисуется пунктиром как черновик и становится сплошной только после того, как вы проверили монтаж вживую и нажали «Подтвердить». Если позже изменить деталь или порт, линия честно вернётся в черновик.',
         },
         {
-          id: '06-feature-4',
-          title: '#4 · Чёткая граница между «наброском» и «реально собрано»',
+          id: '06-views',
+          title: 'Все детали или чистая схема в один клик',
           narration:
-            'Четвёртая фича спасает от главной лабораторной беды — когда непонятно, собрана линия в реальности или это просто чья-то идея. В DCS Editor любая новая связь рисуется пунктиром с ромбом — как черновик. Сплошной линией она станет только тогда, когда вы лично проверите монтаж и нажмёте «Подтвердить». А если позже кто-то поменяет деталь в цепочке — линия честно вернётся в черновик.',
+            'При сборке удобен полный вид со всеми фитингами, а для обзора установки один клик прячет промежуточные кабели и трубки внутрь аккуратных линий. Плюс можно отфильтровать схему, оставив только вакуум, питание или сигналы.',
         },
         {
-          id: '07-feature-5',
-          title: '#5 · «Все детали» ↔ «Чистая схема» в один клик',
+          id: '07-layout',
+          title: 'Ровный чертёж одной кнопкой',
           narration:
-            'Пятая фича — управление подробностью. Когда нужно заказать детали или проверить каждый фитинг — включаете Полный вид. Когда нужно понять логику установки или показать её коллегам — одним кликом переключаетесь в Упрощённый вид: все промежуточные трубки и переходники аккуратно прячутся внутрь линий, а фильтры позволяют оставить на экране, например, только вакуум или только питание.',
+            'Автоматическая укладка выстраивает разбросанные карточки в ровный чертёж с прямоугольными линиями и безопасным предпросмотром. А при ручном перетаскивании прибора линии сами аккуратно огибают соседние карточки.',
         },
         {
-          id: '08-feature-6',
-          title: '#6 · Кнопка «Сделать красиво» — автовыравнивание схемы',
+          id: '08-catalog',
+          title: '88 деталей в базе и безопасные версии',
           narration:
-            'Шестая фича — автоматическое наведение порядка. Накидали приборы на холст как попало, нажали «Расположить автоматически» — и программа сама выстраивает ровный инженерный чертёж с прямоугольными линиями. Причём сначала показывает предпросмотр: понравилось — применили, нет — отменили одним нажатием. А при перетаскивании карточки линии сами аккуратно огибают соседей.',
+            'В каталоге уже заложены восемьдесят восемь популярных фланцев, фитингов, кабелей и приборных разъёмов — Swagelok, KF, CF, BNC, GPIB и USB. При правке шаблона создаётся новая версия, поэтому уже собранные схемы не ломаются.',
         },
         {
-          id: '09-feature-7',
-          title: '#7 · Готовая база на 88 деталей и безопасные правки',
+          id: '09-spatial',
+          title: 'Кто где закреплён физически',
           narration:
-            'Седьмая фича — богатый каталог из коробки. В программе уже заложены восемьдесят восемь популярных вакуумных фланцев, фитингов, кабелей и приборных разъёмов: Swagelok, KF, CF, BNC, GPIB, D-sub и USB. И важная деталь: если вы обновите порты у шаблона в каталоге, ваши старые проекты не сломаются — каждый прибор на схеме переходит на новую версию только по вашей команде.',
+            'Помимо проводов и трубок программа фиксирует реальное физическое расположение деталей: например, термопара установлена внутри камеры, а нагреватель намотан вокруг трубы.',
         },
         {
-          id: '10-feature-8',
-          title: '#8 · Понятно не только что подключено, но и где закреплено',
+          id: '10-diagnostics',
+          title: 'Пошаговая проверка недоделок',
           narration:
-            'Восьмая фича — пространственный монтаж. В научном эксперименте мало знать, куда идут провода: важно зафиксировать, что термопара находится внутри вакуумной камеры, нагреватель намотан вокруг трубы, а датчик закреплён на фланце. DCS Editor позволяет отмечать такие физические связи прямо поверх схемы и подтверждать их отдельно от кабелей.',
+            'Встроенная диагностика находит забытые черновики и конфликты типов, простым языком объясняет суть проблемы с жизненным примером и одной кнопкой переводит фокус прямо к нужному узлу.',
         },
         {
-          id: '11-feature-9',
-          title: '#9 · Умный список недоделок с кнопкой «Починить»',
+          id: '11-offline',
+          title: 'Полностью офлайн и на 4 языках',
           narration:
-            'Девятая фича — встроенный помощник-диагност. В любой момент можно запустить пошаговую проверку схемы: программа сама найдёт забытые черновики, конфликты портов или локальные правки, простым языком объяснит суть проблемы, покажет пример и предложит быстрое действие для исправления.',
+            'Вся база проекта живёт локально в SQLite без облаков, встроенный просмотрщик открывает ZIP-архивы с PDF-мануалами без интернета, а интерфейс и предупреждения на лету переключаются между русским, казахским, английским и немецким.',
         },
         {
-          id: '12-feature-10',
-          title: '#10 · Работает без интернета на твоём ПК + 4 языка на лету',
+          id: '12-summary',
+          title: 'Итог',
           narration:
-            'И десятая фича — стопроцентная автономность. Никаких облаков и подписок для хранения схем: вся база установки живёт локально на вашем компьютере, а встроенный просмотрщик открывает ZIP-архивы с PDF-мануалами, схемами и заметками полностью без интернета. При этом интерфейс и все предупреждения на лету переключаются между русским, казахским, английским и немецким — не трогая ваши названия приборов.',
-        },
-        {
-          id: '13-summary',
-          title: 'Итог · 10 причин перевести установку в DCS Editor',
-          narration:
-            'DCS Editor собирает всё, что нужно инженеру и исследователю: от умного разбора PDF-паспортов и автоподбора переходников до чистых схем и полной работы офлайн. Попробуйте DCS Editor на своей установке — чтобы схема всегда совпадала с реальным железом в лаборатории.',
+            'DCS Editor помогает поддерживать порядок в документации лаборатории — чтобы схема на экране всегда совпадала с реальным железом установки.',
         },
       ]
 
-      const STORAGE_KEY = 'dcs_presentation_narrations_v1'
-      const slides = Array.from(document.querySelectorAll('.slide'))
-      const stage = document.getElementById('stage')
-      const viewportArea = document.getElementById('viewport-area')
-      const progressFill = document.getElementById('progress-fill')
-      const hudCounter = document.getElementById('hud-counter')
-      const narrationInput = document.getElementById('narration-input')
-      const notesSlideLabel = document.getElementById('notes-slide-label')
-      const notesSaveIndicator = document.getElementById('notes-save-indicator')
-      const statSlideSec = document.getElementById('stat-slide-sec')
-      const statSlideWords = document.getElementById('stat-slide-words')
-      const statTotalSec = document.getElementById('stat-total-sec')
-      const overviewModal = document.getElementById('overview-modal')
-      const overviewCards = document.getElementById('overview-cards')
+      // Multi-state interactive screenshot switchers
+      document.querySelectorAll('[data-switcher]').forEach((row) => {
+        const buttons = Array.from(row.querySelectorAll('.state-btn'))
+        const shotBox = row.querySelector('.app-shot')
+        const img = shotBox.querySelector('img')
+        const caption = row.querySelector('.visual-state-caption')
+        let idx = 0
+
+        function setIndex(next) {
+          idx = (next + buttons.length) % buttons.length
+          buttons.forEach((b, i) => b.classList.toggle('active', i === idx))
+          const src = buttons[idx].getAttribute('data-src')
+          const cap = buttons[idx].getAttribute('data-caption')
+          img.src = src
+          shotBox.setAttribute('data-zoom', src)
+          if (caption) caption.textContent = cap
+        }
+
+        buttons.forEach((b, i) => b.addEventListener('click', () => setIndex(i)))
+        row.querySelector('[data-prev]')?.addEventListener('click', () => setIndex(idx - 1))
+        row.querySelector('[data-next]')?.addEventListener('click', () => setIndex(idx + 1))
+      })
+
+      // Lightbox zoom
       const lightbox = document.getElementById('lightbox')
       const lightboxImg = document.getElementById('lightbox-img')
+      document.querySelectorAll('.app-shot').forEach((box) => {
+        box.addEventListener('click', () => {
+          lightboxImg.src = box.getAttribute('data-zoom')
+          lightbox.classList.add('open')
+        })
+      })
+      lightbox.addEventListener('click', () => lightbox.classList.remove('open'))
 
-      let currentIndex = 0
-      let savedNarrations = {}
+      // Section tracking + Video narration drawer
+      const STORAGE_KEY = 'dcs_vscode_showcase_narrations_v2'
+      const sceneSections = Array.from(document.querySelectorAll('[data-scene]'))
+      const narrationInput = document.getElementById('narration-input')
+      const notesTitle = document.getElementById('notes-title')
+      const notesSaved = document.getElementById('notes-saved')
+      const statScene = document.getElementById('stat-scene')
+      const statSec = document.getElementById('stat-sec')
+      const statWords = document.getElementById('stat-words')
+      const statTotal = document.getElementById('stat-total')
+      const btnToggleNotes = document.getElementById('btn-toggle-notes')
+
+      let currentScene = 0
+      let saved = {}
       try {
-        savedNarrations = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
       } catch {
-        savedNarrations = {}
+        saved = {}
       }
 
-      function getNarration(idx) {
-        const scene = DEFAULT_SCENES[idx]
-        return savedNarrations[scene.id] !== undefined
-          ? savedNarrations[scene.id]
-          : scene.narration
+      function getNarration(i) {
+        const s = DEFAULT_SCENES[i]
+        return saved[s.id] !== undefined ? saved[s.id] : s.narration
       }
 
-      function countWords(text) {
-        const cleaned = text.trim()
-        return cleaned ? cleaned.split(/\s+/).length : 0
+      function wordsCount(t) {
+        const c = t.trim()
+        return c ? c.split(/\s+/).length : 0
       }
 
-      function estimateSeconds(text) {
-        // Russian clear narration pace ~125 words/min (~2.08 words/sec)
-        return Math.max(4, Math.round(countWords(text) / 2.08))
+      function estSec(t) {
+        return Math.max(4, Math.round(wordsCount(t) / 2.08))
       }
 
-      function formatDuration(totalSec) {
-        const mins = Math.floor(totalSec / 60)
-        const secs = totalSec % 60
-        return mins > 0 ? `~${mins} мин ${secs} сек` : `~${secs} сек`
-      }
-
-      function updateStats() {
-        const text = getNarration(currentIndex)
-        const words = countWords(text)
-        const sec = estimateSeconds(text)
-        statSlideWords.textContent = String(words)
-        statSlideSec.textContent = `~${sec} сек`
-        let total = 0
-        for (let i = 0; i < DEFAULT_SCENES.length; i++) {
-          total += estimateSeconds(getNarration(i))
+      function syncNotesUI(index) {
+        currentScene = Math.max(0, Math.min(DEFAULT_SCENES.length - 1, index))
+        const s = DEFAULT_SCENES[currentScene]
+        const num = String(currentScene + 1).padStart(2, '0')
+        notesTitle.textContent = `Сцена ${num} · ${s.title}`
+        statScene.textContent = `${num} / ${DEFAULT_SCENES.length}`
+        const text = getNarration(currentScene)
+        if (document.activeElement !== narrationInput) {
+          narrationInput.value = text
         }
-        statTotalSec.textContent = formatDuration(total)
+        statWords.textContent = String(wordsCount(text))
+        statSec.textContent = `~${estSec(text)} сек`
+        let total = 0
+        for (let i = 0; i < DEFAULT_SCENES.length; i++) total += estSec(getNarration(i))
+        const m = Math.floor(total / 60)
+        const sec = total % 60
+        statTotal.textContent = `~${m} мин ${sec} сек`
       }
 
-      function fitStage() {
-        const clean = document.body.classList.contains('clean-video')
-        const style = getComputedStyle(viewportArea)
-        const padX = clean
-          ? 0
-          : parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 12
-        const padY = clean
-          ? 0
-          : parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 12
-        const availW = Math.max(320, viewportArea.clientWidth - padX)
-        const availH = Math.max(200, viewportArea.clientHeight - padY)
-        const scale = Math.min(availW / 1920, availH / 1080)
-        stage.style.transform = `scale(${scale.toFixed(5)})`
+      function scrollToScene(index) {
+        const clamped = Math.max(0, Math.min(sceneSections.length - 1, index))
+        syncNotesUI(clamped)
+        sceneSections[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
 
-      function goToSlide(index) {
-        const next = Math.max(0, Math.min(slides.length - 1, index))
-        currentIndex = next
-        slides.forEach((el, i) => el.classList.toggle('active', i === currentIndex))
-        const numStr = String(currentIndex + 1).padStart(2, '0')
-        hudCounter.textContent = `${numStr} / ${slides.length}`
-        progressFill.style.width = `${(((currentIndex + 1) / slides.length) * 100).toFixed(2)}%`
-        notesSlideLabel.textContent = `СЛАЙД ${numStr} — ${DEFAULT_SCENES[currentIndex].title}`
-        narrationInput.value = getNarration(currentIndex)
-        updateStats()
-        history.replaceState(null, '', `#slide-${currentIndex + 1}`)
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const idx = Number(entry.target.getAttribute('data-scene'))
+              if (!Number.isNaN(idx)) syncNotesUI(idx)
+            }
+          }
+        },
+        { rootMargin: '-28% 0px -52% 0px', threshold: 0 },
+      )
+      sceneSections.forEach((sec) => observer.observe(sec))
+
+      function toggleNotes() {
+        const open = document.body.classList.toggle('notes-open')
+        btnToggleNotes.classList.toggle('active', open)
+        syncNotesUI(currentScene)
       }
+
+      btnToggleNotes.addEventListener('click', toggleNotes)
+      document.getElementById('btn-prev-scene').addEventListener('click', () =>
+        scrollToScene(currentScene - 1),
+      )
+      document.getElementById('btn-next-scene').addEventListener('click', () =>
+        scrollToScene(currentScene + 1),
+      )
 
       narrationInput.addEventListener('input', () => {
-        const scene = DEFAULT_SCENES[currentIndex]
-        savedNarrations[scene.id] = narrationInput.value
+        const s = DEFAULT_SCENES[currentScene]
+        saved[s.id] = narrationInput.value
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedNarrations))
-          notesSaveIndicator.textContent = 'Сохранено ✓'
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+          notesSaved.textContent = 'Сохранено ✓'
         } catch {
-          notesSaveIndicator.textContent = 'Изменено в сессии'
+          notesSaved.textContent = 'Изменено в сессии'
         }
-        updateStats()
+        syncNotesUI(currentScene)
       })
 
       document.getElementById('btn-export-json').addEventListener('click', () => {
         const payload = {
-          title: 'DCS Editor — Живая схема вашей научной установки',
+          title: 'DCS Editor — Видеообзор возможностей',
           productRepo: 'https://github.com/ggkguelensan/dcs-editor',
           exportedAt: new Date().toISOString(),
-          resolution: { width: 1920, height: 1080 },
           scenes: DEFAULT_SCENES.map((s, i) => ({
-            slide: i + 1,
+            scene: i + 1,
             id: s.id,
             title: s.title,
             narration: getNarration(i),
-            estSeconds: estimateSeconds(getNarration(i)),
+            estSeconds: estSec(getNarration(i)),
           })),
         }
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
@@ -2275,82 +1342,6 @@
         URL.revokeObjectURL(url)
       })
 
-      document.getElementById('btn-reset-notes').addEventListener('click', () => {
-        savedNarrations = {}
-        try {
-          localStorage.removeItem(STORAGE_KEY)
-        } catch {}
-        narrationInput.value = getNarration(currentIndex)
-        notesSaveIndicator.textContent = 'Сброшено к исходному тексту'
-        updateStats()
-      })
-
-      function toggleNotes() {
-        const open = document.body.classList.toggle('notes-open')
-        document.getElementById('btn-notes').classList.toggle('active', open)
-        setTimeout(fitStage, 20)
-        setTimeout(fitStage, 270)
-      }
-
-      function toggleCleanVideo() {
-        const clean = document.body.classList.toggle('clean-video')
-        if (clean && document.body.classList.contains('notes-open')) {
-          document.body.classList.remove('notes-open')
-          document.getElementById('btn-notes').classList.remove('active')
-        }
-        setTimeout(fitStage, 20)
-      }
-
-      function renderOverview() {
-        overviewCards.innerHTML = ''
-        DEFAULT_SCENES.forEach((s, idx) => {
-          const card = document.createElement('div')
-          card.className = 'overview-card' + (idx === currentIndex ? ' current' : '')
-          card.innerHTML = `
-            <div class="idx">СЛАЙД ${String(idx + 1).padStart(2, '0')} · ~${estimateSeconds(getNarration(idx))} сек</div>
-            <h4>${s.title}</h4>
-            <p>${getNarration(idx)}</p>
-          `
-          card.addEventListener('click', () => {
-            overviewModal.classList.remove('open')
-            goToSlide(idx)
-          })
-          overviewCards.appendChild(card)
-        })
-      }
-
-      function toggleOverview() {
-        const willOpen = !overviewModal.classList.contains('open')
-        if (willOpen) renderOverview()
-        overviewModal.classList.toggle('open', willOpen)
-      }
-
-      document.getElementById('btn-prev').addEventListener('click', () => goToSlide(currentIndex - 1))
-      document.getElementById('btn-next').addEventListener('click', () => goToSlide(currentIndex + 1))
-      document.getElementById('btn-notes').addEventListener('click', toggleNotes)
-      document.getElementById('btn-grid').addEventListener('click', toggleOverview)
-      document.getElementById('btn-close-grid').addEventListener('click', () =>
-        overviewModal.classList.remove('open'),
-      )
-      document.getElementById('btn-clean').addEventListener('click', toggleCleanVideo)
-      document.getElementById('btn-full').addEventListener('click', () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.()
-        else document.exitFullscreen?.()
-      })
-
-      document.querySelectorAll('[data-goto]').forEach((tile) => {
-        tile.addEventListener('click', () => goToSlide(Number(tile.getAttribute('data-goto'))))
-      })
-
-      document.querySelectorAll('[data-zoom]').forEach((frame) => {
-        frame.addEventListener('click', () => {
-          lightboxImg.src = frame.getAttribute('data-zoom')
-          lightbox.classList.add('open')
-        })
-      })
-
-      lightbox.addEventListener('click', () => lightbox.classList.remove('open'))
-
       window.addEventListener('keydown', (e) => {
         if (document.activeElement === narrationInput) {
           if (e.key === 'Escape') narrationInput.blur()
@@ -2358,60 +1349,21 @@
         }
         if (e.key === 'Escape') {
           lightbox.classList.remove('open')
-          overviewModal.classList.remove('open')
-          if (document.body.classList.contains('clean-video')) toggleCleanVideo()
           return
         }
-        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-          e.preventDefault()
-          goToSlide(currentIndex + 1)
-        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-          e.preventDefault()
-          goToSlide(currentIndex - 1)
-        } else if (e.key === 'Home') {
-          e.preventDefault()
-          goToSlide(0)
-        } else if (e.key === 'End') {
-          e.preventDefault()
-          goToSlide(slides.length - 1)
-        } else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') {
+        if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') {
           e.preventDefault()
           toggleNotes()
-        } else if (e.key === 'g' || e.key === 'G' || e.key === 'п' || e.key === 'П') {
+        } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
           e.preventDefault()
-          toggleOverview()
-        } else if (e.key === 'c' || e.key === 'C' || e.key === 'с' || e.key === 'С') {
+          scrollToScene(currentScene + 1)
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
           e.preventDefault()
-          toggleCleanVideo()
-        } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
-          e.preventDefault()
-          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.()
-          else document.exitFullscreen?.()
+          scrollToScene(currentScene - 1)
         }
       })
 
-      window.addEventListener('resize', fitStage)
-
-      //Expose helper for automated Playwright video recorder (`window.dcsDeck.go(i)`)
-      window.dcsDeck = {
-        go: goToSlide,
-        clean: (enable) => {
-          document.body.classList.toggle('clean-video', Boolean(enable))
-          fitStage()
-        },
-        scenes: () =>
-          DEFAULT_SCENES.map((s, i) => ({
-            slide: i + 1,
-            id: s.id,
-            title: s.title,
-            narration: getNarration(i),
-            estSeconds: estimateSeconds(getNarration(i)),
-          })),
-      }
-
-      const hashMatch = location.hash.match(/^#slide-(\d+)$/)
-      goToSlide(hashMatch ? Number(hashMatch[1]) - 1 : 0)
-      fitStage()
+      syncNotesUI(0)
     </script>
   </body>
 </html>
