@@ -229,6 +229,24 @@
         margin: 14px auto 0;
         font-size: 13px;
         color: var(--ink-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .hero-mode-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .app-shot video {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #0b1017;
       }
 
       /* Product screenshot frame — crisp dark Electron surface against light page */
@@ -632,17 +650,33 @@
             </p>
           </div>
           <div class="hero-workbench">
-            <div class="app-shot" data-zoom="assets/00-hero-setup.png">
+            <div class="app-shot" id="hero-shot-view" data-zoom="assets/00-hero-setup.png">
               <img
                 src="assets/00-hero-setup.png"
                 alt="DCS Editor — схема вакуумного стенда с газовыми, силовыми и сигнальными линиями"
               />
             </div>
+            <div class="app-shot" id="hero-video-view" style="display: none; cursor: default">
+              <video
+                id="hero-demo-video"
+                src="demo-10s.mp4"
+                poster="assets/demo-poster.jpg"
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+            </div>
           </div>
-          <p class="hero-caption">
-            Вакуумный стенд ПВН-2 в DCS Editor: газовые магистрали, питание 24 В и сигнальные цепи на
-            одном холсте. Нажмите на любой скриншот для полного размера.
-          </p>
+          <div class="hero-caption">
+            <span>
+              Вакуумный стенд ПВН-2 в DCS Editor: газовые магистрали, питание 24 В и сигнальные цепи
+              на одном холсте.
+            </span>
+            <span class="hero-mode-switch">
+              <button type="button" class="btn-ghost active" id="btn-hero-img">Скриншот</button>
+              <button type="button" class="btn-ghost" id="btn-hero-vid">▶ Демо 10 сек</button>
+            </span>
+          </div>
         </div>
       </section>
 
@@ -1211,10 +1245,33 @@
         row.querySelector('[data-next]')?.addEventListener('click', () => setIndex(idx + 1))
       })
 
+      // Hero screenshot <-> 10s demo video toggle
+      const heroShotView = document.getElementById('hero-shot-view')
+      const heroVideoView = document.getElementById('hero-video-view')
+      const heroVideo = document.getElementById('hero-demo-video')
+      const btnHeroImg = document.getElementById('btn-hero-img')
+      const btnHeroVid = document.getElementById('btn-hero-vid')
+
+      btnHeroImg?.addEventListener('click', () => {
+        heroVideo?.pause()
+        heroVideoView.style.display = 'none'
+        heroShotView.style.display = 'block'
+        btnHeroImg.classList.add('active')
+        btnHeroVid.classList.remove('active')
+      })
+
+      btnHeroVid?.addEventListener('click', () => {
+        heroShotView.style.display = 'none'
+        heroVideoView.style.display = 'block'
+        btnHeroVid.classList.add('active')
+        btnHeroImg.classList.remove('active')
+        heroVideo?.play().catch(() => {})
+      })
+
       // Lightbox zoom
       const lightbox = document.getElementById('lightbox')
       const lightboxImg = document.getElementById('lightbox-img')
-      document.querySelectorAll('.app-shot').forEach((box) => {
+      document.querySelectorAll('.app-shot[data-zoom]').forEach((box) => {
         box.addEventListener('click', () => {
           lightboxImg.src = box.getAttribute('data-zoom')
           lightbox.classList.add('open')
